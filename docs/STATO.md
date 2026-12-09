@@ -14,6 +14,7 @@ Aggiornato: 2026-12-09 · Blocco corrente: **B2 Conti e categorie** (da iniziare
 - Set di categorie predefinito → proporlo in B2
 
 ## Da valutare
+- Interfaccia: ogni blocco ha la sua schermata funzionale, B13 solo rifinitura. Da B2 componenti comuni (moduli, elenchi, pulsanti) in js/ui/components/ e stile solo nel CSS, così B13 tocca poco codice. La prova con gli amici (B7) cade prima di B13: decidere in B6 se anticipare una passata leggera
 - Barra di navigazione: 7 voci non stanno sul telefono, Import e Impostazioni solo scorrendo → B13
 - Aggiornamenti: il service worker serve i file dalla cache; a ogni rilascio aumentare CACHE_VERSION in sw.js. Avviso "nuova versione" (B7 o B13)
 - Test automatici del database nel repo (Playwright)
