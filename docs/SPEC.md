@@ -1,0 +1,54 @@
+# SPEC – funzioni
+Fase tra parentesi: (1) prima versione, (2), (3).
+
+## Base
+- Anno di budget gen–dic; nuovo anno copiando il piano precedente (1)
+- Conti: corrente, carta, contanti, risparmio; saldo iniziale (1)
+- Categorie a due livelli (gruppo > categoria); tipo: entrata, fissa, variabile, risparmio; set predefinito (1)
+
+## Piano annuale (preventivo)
+- Voci fisse: nome, categoria, importo (anche stimato), frequenza (mensile, bimestrale, trimestrale, semestrale, annuale, una tantum), mese/giorno scadenza, conto (1)
+- Budget variabili: importo per categoria, uguale o diverso mese per mese (1)
+- Entrate: stipendio, tredicesima, quattordicesima, altre; gestite come voci fisse di categoria entrata (1)
+- Fondi (1):
+  - accantonamento spese grosse: importo, mese della spesa, quota mensile proposta
+  - risparmio: quota mensile, obiettivo (importo/data) facoltativo
+  - quote pianificate per anno, mese per mese (anche 0)
+  - saldo del fondo progressivo
+- Griglia anno: categorie × 12 mesi, totali, saldo previsto mensile e cumulato (1)
+
+## Mese (consuntivo)
+- Scadenze fisse generate dal piano all'apertura del mese (1)
+- Stato scadenza: da pagare / pagata / saltata; importo e data reali; scadute evidenziate (1)
+- Versamenti ai fondi spuntati come le fisse (1)
+- Inserimento rapido variabili: importo, categoria, data (oggi), conto, nota; categorie frequenti in cima (1)
+- Spese fuori piano marcate "impreviste" (1)
+- Riepilogo per categoria: previsto, speso, residuo; verde/giallo/rosso (1)
+- Riporti: avanzo e sforamento passano al mese dopo (1)
+- Chiusura mese con riepilogo e promemoria backup (2)
+
+## Analisi
+- Previsto vs reale per mese e progressivo, totale e per categoria (1)
+- Scostamenti principali (2)
+- Proiezione fine anno = reale finora + piano mesi restanti (2)
+- Percentuale di risparmio (2)
+- Grafici andamento e ripartizione (2)
+
+## Movimenti
+- Elenco con filtri mese, categoria, conto, testo (1)
+- Giroconti tra conti propri (non sono spese) (2)
+- Rimborsi riducono la spesa della categoria (2)
+- Spese divise su più categorie (3)
+
+## Import estratto conto
+1. Carica CSV/XLSX → 2. profilo banca (separatore, colonne data/descrizione/importo o Dare/Avere, formato date, riga di inizio, codifica) → 3. normalizza → 4. scarta doppioni (data+importo+descrizione) → 5. regole → 6. spunta fisse → 7. rivedi e conferma
+- Import annullabile per intero (2)
+- Profili esportabili e condivisibili tra amici (3)
+- Passi 1–4 (2); 5–6 (3)
+
+## Servizio
+- Backup/ripristino su file JSON (1); esportazione CSV/Excel (2)
+- Promemoria scadenze solo dentro l'app (3)
+
+## Modello dati
+Archivi, campi e relazioni: vedi MODELLO-DATI.md.
