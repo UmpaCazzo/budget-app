@@ -1,0 +1,40 @@
+// Service worker: tiene in cache i file dell'app per usarla offline.
+// A ogni rilascio aumentare CACHE_VERSION e aggiornare APP_FILES.
+
+const CACHE_VERSION = 'v1';
+const CACHE_NAME = `budget-${CACHE_VERSION}`;
+
+const APP_FILES = [
+  './',
+  'index.html',
+  'manifest.json',
+  'css/app.css',
+  'js/app.js',
+  'js/db/db.js',
+  'js/db/schema.js',
+  'js/ui/screens.js',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+// Prima la cache, poi la rete (i file dell'app cambiano solo con un nuovo rilascio).
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => cached || fetch(event.request))
+  );
+});
