@@ -88,3 +88,25 @@ main {
 @media (min-width: 900px) {
   .tabbar a { font-size: 0.9rem; }
 }
+
+/* Componenti comuni (B2, stile grezzo: rifinitura in B13) */
+h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.small { font-size: 0.85rem; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.grow { flex: 1 1 9rem; min-width: 0; }
+.list button { padding: 4px 8px; font-size: 0.85rem; }
+.list { list-style: none; margin: 0 0 8px; padding: 0; }
+.list > li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.list > li:last-child { border-bottom: 0; }
+.amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tag { font-size: 0.75rem; font-weight: 400; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; }
+a { color: var(--primary); }
+button, input, select { font: inherit; color: inherit; }
+button { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.form { display: grid; gap: 6px; }
+.form label { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+.form input, .form select { padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); width: 100%; }
+.form .actions { display: flex; gap: 8px; margin-top: 8px; }
+.error { color: var(--bad); margin: 0; }
+details > summary { cursor: pointer; }

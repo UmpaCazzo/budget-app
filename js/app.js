@@ -2,13 +2,14 @@
 
 import { openDb } from './db/db.js';
 import { SCREENS, DEFAULT_SCREEN } from './ui/screens.js';
+import { seedDefaultCategories } from './logic/categories.js';
 
 const titleEl = document.getElementById('screen-title');
 const screenEl = document.getElementById('screen');
 const tabbarEl = document.getElementById('tabbar');
 
 function renderTabbar() {
-  tabbarEl.innerHTML = SCREENS.map((s) =>
+  tabbarEl.innerHTML = SCREENS.filter((s) => !s.hidden).map((s) =>
     `<a href="#/${s.id}" data-id="${s.id}"><span class="icon" aria-hidden="true">${s.icon}</span>${s.label}</a>`
   ).join('');
 }
@@ -19,7 +20,7 @@ async function route() {
   titleEl.textContent = screen.label;
   document.title = `${screen.label} · Budget`;
   for (const a of tabbarEl.querySelectorAll('a')) {
-    if (a.dataset.id === screen.id) a.setAttribute('aria-current', 'page');
+    if (a.dataset.id === (screen.parent || screen.id)) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   screenEl.innerHTML = '';
@@ -30,6 +31,7 @@ async function start() {
   renderTabbar();
   try {
     await openDb();
+    await seedDefaultCategories();
   } catch (err) {
     screenEl.innerHTML = `<div class="card"><strong>Impossibile aprire il database.</strong><p class="muted">${err.message}</p></div>`;
     return;

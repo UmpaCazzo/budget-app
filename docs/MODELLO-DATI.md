@@ -8,7 +8,7 @@ IndexedDB `budget`, versione 1 (codice: js/db/schema.js). Approvato in B1.
 - Cambio schema = nuova versione del database + migrazione in schema.js; il backup JSON riporta schemaVersion
 
 ## Archivi (13): campi · indici
-- **settings**: key, value (anno attivo, ultimo backup…)
+- **settings**: key, value (anno attivo, ultimo backup, categoriesSeeded…)
 - **accounts**: name, type (checking/card/cash/savings), openingBalance, openingDate, bankProfileId?, order
 - **categories**: name, parentId (null = gruppo), type (income/fixed/variable/saving), order · parentId
 - **fixedItems** (anche le entrate): year, name, categoryId, amount, estimated, frequency, startMonth, dueDay, accountId · year

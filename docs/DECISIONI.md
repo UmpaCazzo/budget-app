@@ -26,3 +26,10 @@ Una riga per scelta, la più recente in fondo.
 - Hosting: GitHub Pages, repo pubblico UmpaCazzo/budget-app.
 - IndexedDB senza librerie: wrapper proprio.
 - Interfaccia: nei blocchi solo schermate essenziali e funzionali; rifinitura completa nel blocco finale B13.
+
+## 2026-12-09 · B2
+- Ogni blocco produce una bozza grezza, passibile di molte modifiche; rifinitura in B13.
+- Conti e Categorie si gestiscono da Impostazioni (schermate nascoste dalla barra).
+- Set di categorie predefinito approvato dall'utente (13 gruppi, 44 categorie, tra cui "Spese extra" per le spese straordinarie); caricato una sola volta al primo avvio (setting categoriesSeeded).
+- Il tipo si sceglie sul gruppo e le categorie lo ereditano, modificabile sulla singola categoria.
+- Nucleo familiare (componenti, conti personali o condivisi, animali): rimandato a un blocco successivo.

@@ -1,7 +1,8 @@
-// Elenco delle schermate. Ogni schermata avrà la sua cartella in /js/ui/ nei blocchi successivi;
-// per ora sono segnaposto.
+// Elenco delle schermate. hidden: raggiungibile solo da link (non compare nella barra).
 
 import { exportAll } from '../db/db.js';
+import { renderAccounts } from './accounts/accountsScreen.js';
+import { renderCategories } from './categories/categoriesScreen.js';
 
 function placeholder(text) {
   return (el) => {
@@ -13,6 +14,13 @@ async function renderSettings(el) {
   const backup = await exportAll();
   const counts = Object.entries(backup.data).map(([name, rows]) => `<li>${name}: ${rows.length}</li>`).join('');
   el.innerHTML = `
+    <div class="card">
+      <h2>Gestione</h2>
+      <ul class="list">
+        <li class="row"><a class="grow" href="#/conti">Conti →</a></li>
+        <li class="row"><a class="grow" href="#/categorie">Categorie →</a></li>
+      </ul>
+    </div>
     <div class="card">
       <h2>Database</h2>
       <p class="muted">Versione schema ${backup.schemaVersion}. I dati restano solo su questo dispositivo.</p>
@@ -28,6 +36,8 @@ export const SCREENS = [
   { id: 'analisi', label: 'Analisi', icon: '📊', render: placeholder('Previsto vs reale: in arrivo.') },
   { id: 'import', label: 'Import', icon: '📥', render: placeholder('Import estratto conto: in arrivo.') },
   { id: 'impostazioni', label: 'Impostazioni', icon: '⚙️', render: renderSettings },
+  { id: 'conti', label: 'Conti', icon: '', hidden: true, parent: 'impostazioni', render: renderAccounts },
+  { id: 'categorie', label: 'Categorie', icon: '', hidden: true, parent: 'impostazioni', render: renderCategories },
 ];
 
 export const DEFAULT_SCREEN = 'mese';

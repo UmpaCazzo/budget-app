@@ -8,7 +8,7 @@ Stato: confermata in B1.
 
 ## Componenti
 - **Hosting**: GitHub Pages, repo pubblico UmpaCazzo/budget-app, ramo main, cartella root → https://umpacazzo.github.io/budget-app/. Ospita solo il codice.
-- **Schermate**: Mese · Piano · Movimenti · Fondi · Analisi · Import · Impostazioni (backup)
+- **Schermate**: Mese · Piano · Movimenti · Fondi · Analisi · Import · Impostazioni (backup, Conti, Categorie)
 - **Logica**: generatore scadenze · budget e riporti · fondi · regole · analisi · backup · lettore file
 - **Dati**: IndexedDB, schema in MODELLO-DATI.md
 
@@ -25,8 +25,10 @@ Stato: confermata in B1.
 /js/app.js          avvio e navigazione (router su #/schermata)
 /js/db/schema.js    archivi, indici, migrazioni
 /js/db/db.js        apertura, CRUD, scritture atomiche, export/import backup
-/js/logic/          scadenze, budget, fondi, analisi, import
-/js/ui/screens.js   elenco schermate; poi una cartella per schermata
+/js/logic/          conti, categorie, scadenze, budget, fondi, analisi, import
+/js/ui/screens.js   elenco schermate (hidden = fuori dalla barra)
+/js/ui/components/  componenti comuni (moduli, importi)
+/js/ui/<schermata>/ una cartella per schermata
 /lib/               librerie esterne
 /docs/              copia dei file di riferimento
 ```
@@ -36,7 +38,7 @@ Stato: confermata in B1.
 - Nomi in inglese nel codice, testi dell'interfaccia in italiano
 - Versione unica del database; migrazioni in js/db/schema.js
 - Service worker cache-first: a ogni rilascio aumentare CACHE_VERSION e aggiornare APP_FILES in sw.js
-- Interfaccia essenziale e funzionale fino a B12; rifinitura completa in B13
+- Interfaccia essenziale e funzionale fino a B12; rifinitura completa in B13; stile solo nel CSS
 
 ## Dove sta cosa / multi-dispositivo
 - Documenti: KB del progetto = fonte principale; copia in /docs del repo
