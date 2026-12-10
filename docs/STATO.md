@@ -4,11 +4,10 @@ Aggiornato: 2026-12-10 · Blocco corrente: **B3 Piano annuale** (quasi finito)
 ## Fatto
 - B0 Setup · B1 Scheletro app (https://umpacazzo.github.io/budget-app/, repo UmpaCazzo/budget-app, main; docs/ nel repo) · B2 Conti e categorie (bozza)
 - Temi, fuori blocco (2026-12-10): MODELLO-TEMI, MODELLO-GIOCO, blocchi T1–T3
-- B3 (2026-12-10): schermata Piano. Voci fisse ed entrate, budget variabili, peso per frequenza, riepilogo fino al Libero mensile, impegnato, sentinella (solo avviso), griglia mesi/trimestri/anno, copia anno, categoryLabel(). Codice: js/logic/plan.js, planMath.js; js/ui/plan/; js/themes/themes.js
+- B3 (2026-12-10, commit d8e5ae9 su main): schermata Piano online. Voci fisse ed entrate, budget variabili, peso per frequenza, riepilogo fino al Libero mensile, impegnato, sentinella (solo avviso), griglia mesi/trimestri/anno, copia anno, categoryLabel(). Codice: js/logic/plan.js, planMath.js; js/ui/plan/; js/themes/themes.js
 
 ## ▶ Prossima chat: chiudere B3
 Primo messaggio: "lavoriamo sul blocco B3, chiusura"
-0. Controllare che il commit B3 sia su main (git log); se manca, pubblicarlo dal lavoro del 2026-12-10
 1. Frequenze proposte per categoria: scelta la categoria, il modulo imposta frequenza e mese (Tredicesima annuale dicembre, Quattordicesima annuale luglio, Bollo auto annuale, Assicurazione auto annuale, Luce e Gas bimestrale, TARI semestrale…); mappa in js/logic/defaultCategories.js, modificabile
 2. Sentinella con proposta: per il mese in rosso calcola l'aumento delle quote dei mesi prima e lo applica con "Applica"
 3. Prova sul telefono con dati veri, correzioni
