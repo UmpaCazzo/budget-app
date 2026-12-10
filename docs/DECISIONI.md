@@ -12,10 +12,7 @@ Una riga per scelta, la più recente in fondo.
 - Nessun budget condiviso tra dispositivi: le coppie usano l'app sul conto comune.
 - Fondi di due tipi: accantonamento per spese grosse e risparmio; in Fase 1.
 - Backup e ripristino su file JSON; nessuna sincronizzazione tra dispositivi.
-- Lavoro a blocchi B0–B13, una chat per blocco, una chat alla volta.
 - Fonte principale dei documenti = KB del progetto (raggiungibile da qualsiasi PC); codice su GitHub; nessuna dipendenza dal PC di casa.
-- Limiti file: STATO 3.000, DECISIONI 4.000, SPEC 6.000, ARCHITETTURA 4.000, MODELLO-DATI 4.000 caratteri; codice ~300 righe per file. Da rivedere se il lavoro cresce.
-- File di riferimento e whiteboard si aggiornano solo alla chiusura della sessione, mai durante; la chiusura termina con la riga "Manutenzione: …".
 
 ## 2026-12-09 · B1 e B2
 - Decisioni di dettaglio archiviate in claude/archivio/decisioni-B1-B2.md: modello dati, hosting, wrapper IndexedDB, bozze grezze e rifinitura in B13, gestione e tipo delle categorie.
@@ -29,3 +26,13 @@ Una riga per scelta, la più recente in fondo.
 - Niente nomi, loghi, testi o marchi reali (artisti, guru, campionati, giochi); nessun consiglio d'investimento.
 - Classifica tra amici senza server: scheda con soli punteggi relativi al proprio piano, condivisa a mano.
 - Vocabolari approvati nel foglio "Vocabolari dei mondi" (link in STATO).
+
+## 2026-12-10 · Temi e nucleo – modello dati (fuori blocco)
+- Vocabolari predefiniti nel codice (un file per mondo); nel database solo preferenze e personalizzazioni (themeOverrides).
+- Personalizzazioni per mondo: cambiando mondo e tornando indietro si ritrovano.
+- Termini con articolo singolare salvato (non solo il genere).
+- Chiave fissa per gruppi e categorie predefinite: "gruppo.categoria", inglese camelCase, mai rinominata né riusata; nome reale separato.
+- Emoji facoltativa anche per le categorie dell'utente.
+- Nucleo familiare (persone, animali, conto personale/condiviso) chiesto insieme al mondo nella scelta iniziale; incluso già nello schema v2.
+- Animali: una categoria per tipo (Cane, Gatto, Altro animale) in Spesa e Spese extra; "Animali" come termine generico; condizioni `when` nascondono categorie e termini senza animali.
+- Modello dati diviso: MODELLO-DATI (archivi base) e MODELLO-TEMI (temi, gioco, nucleo, chiavi), tetto 4.000 ciascuno.

@@ -10,7 +10,7 @@ Stato: confermata in B1.
 - **Hosting**: GitHub Pages, repo pubblico UmpaCazzo/budget-app, ramo main, cartella root → https://umpacazzo.github.io/budget-app/. Ospita solo il codice.
 - **Schermate**: Mese · Piano · Movimenti · Fondi · Analisi · Import · Impostazioni (backup, Conti, Categorie)
 - **Logica**: generatore scadenze · budget e riporti · fondi · regole · analisi · backup · lettore file
-- **Dati**: IndexedDB, schema in MODELLO-DATI.md
+- **Dati**: IndexedDB, schema in MODELLO-DATI.md e MODELLO-TEMI.md
 
 ## Tecnologia
 - HTML, CSS, JavaScript moderno a moduli; nessuna build
@@ -26,6 +26,7 @@ Stato: confermata in B1.
 /js/db/schema.js    archivi, indici, migrazioni
 /js/db/db.js        apertura, CRUD, scritture atomiche, export/import backup
 /js/logic/          conti, categorie, scadenze, budget, fondi, analisi, import
+/js/themes/         un file per mondo: vocabolario, categorie a tema, frasi (dal blocco "Temi e gioco")
 /js/ui/screens.js   elenco schermate (hidden = fuori dalla barra)
 /js/ui/components/  componenti comuni (moduli, importi)
 /js/ui/<schermata>/ una cartella per schermata
