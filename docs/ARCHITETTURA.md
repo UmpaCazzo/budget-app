@@ -1,21 +1,22 @@
 # ARCHITETTURA
-Stato: confermata in B1.
+Stato: confermata in B1; temi, gioco e classifica integrati il 2026-12-10.
 
 ## Principi
-- Costo zero, nessun server: sito statico + dati sul dispositivo
+- Costo zero, nessun server proprio: sito statico + dati sul dispositivo
 - Funziona offline (service worker); installabile su telefono e PC
-- I dati di un utente non lasciano mai il suo dispositivo, salvo backup che fa lui
+- I dati di un utente non lasciano mai il suo dispositivo, salvo il backup che fa lui e, solo se entra in una lega, la scheda della classifica (nessun importo)
 
 ## Componenti
 - **Hosting**: GitHub Pages, repo pubblico UmpaCazzo/budget-app, ramo main, cartella root → https://umpacazzo.github.io/budget-app/. Ospita solo il codice.
-- **Schermate**: Mese · Piano · Movimenti · Fondi · Analisi · Import · Impostazioni (backup, Conti, Categorie)
-- **Logica**: generatore scadenze · budget e riporti · fondi · regole · analisi · backup · lettore file
-- **Dati**: IndexedDB, schema in MODELLO-DATI.md e MODELLO-TEMI.md
+- **Schermate**: Mese · Piano · Movimenti · Fondi · Analisi · Import · Impostazioni (backup, Conti, Categorie, Tema, Nucleo familiare, Classifica (2)); Benvenuto (primo avvio); Progressi (nascosta, dal Mese)
+- **Logica**: generatore scadenze · budget e riporti · fondi · regole · analisi · backup · lettore file · temi (nomi a tema) · gioco (voto, XP, obiettivi, traguardi, messaggi, quiz)
+- **Dati**: IndexedDB, schema in MODELLO-DATI.md, MODELLO-TEMI.md, MODELLO-GIOCO.md
+- **Fuori dal dispositivo**: Firebase gratuito, solo per la classifica (Fase 2)
 
 ## Tecnologia
 - HTML, CSS, JavaScript moderno a moduli; nessuna build
 - IndexedDB con wrapper proprio (js/db/db.js), nessuna libreria
-- Librerie solo gratuite e leggere, caricate in locale: lettore CSV, lettore XLSX (fase 2), grafici (fase 2)
+- Librerie solo gratuite e leggere, caricate in locale: lettore CSV, lettore XLSX (fase 2), grafici (fase 2), SDK Firebase (fase 2, caricato solo per chi entra in una lega)
 
 ## Struttura cartelle
 ```
@@ -26,7 +27,9 @@ Stato: confermata in B1.
 /js/db/schema.js    archivi, indici, migrazioni
 /js/db/db.js        apertura, CRUD, scritture atomiche, export/import backup
 /js/logic/          conti, categorie, scadenze, budget, fondi, analisi, import
-/js/themes/         un file per mondo: vocabolario, categorie a tema, frasi (dal blocco "Temi e gioco")
+/js/logic/game/     score, xp, goals, achievements, messages, quiz (T2)
+/js/themes/         themes.js (chiave → nome a tema) + un file per mondo: none, financeBro, motori, fantasy, baddies (T1)
+/js/net/league.js   classifica su Firebase (T3)
 /js/ui/screens.js   elenco schermate (hidden = fuori dalla barra)
 /js/ui/components/  componenti comuni (moduli, importi)
 /js/ui/<schermata>/ una cartella per schermata
@@ -37,6 +40,7 @@ Stato: confermata in B1.
 ## Convenzioni
 - File di codice ≤ ~300 righe; un modulo = una responsabilità
 - Nomi in inglese nel codice, testi dell'interfaccia in italiano
+- Da B3 i nomi delle categorie si mostrano solo con categoryLabel(): nome reale fino a T1, poi nome a tema. Testi a tema solo nei file dei mondi
 - Versione unica del database; migrazioni in js/db/schema.js
 - Service worker cache-first: a ogni rilascio aumentare CACHE_VERSION e aggiornare APP_FILES in sw.js
 - Interfaccia essenziale e funzionale fino a B12; rifinitura completa in B13; stile solo nel CSS

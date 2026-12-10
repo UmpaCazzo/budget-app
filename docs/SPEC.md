@@ -50,5 +50,15 @@ Fase tra parentesi: (1) prima versione, (2), (3).
 - Backup/ripristino su file JSON (1); esportazione CSV/Excel (2)
 - Promemoria scadenze solo dentro l'app (3)
 
+## Temi, nucleo e gioco
+- Primo avvio (anche dopo l'aggiornamento a v2): scelta del mondo e del nucleo: persone, animali, conto personale o condiviso (1)
+- Impostazioni → Tema: mondo, nome reale visibile sì/no, gioco acceso/spento, termini e categorie personalizzabili con "ripristina" (1)
+- Impostazioni → Nucleo familiare: modifica; animali aggiunti o tolti creano o archiviano le loro categorie (1)
+- Nomi a tema in tutta l'interfaccia; import, regole, backup ed esportazioni usano il nome reale (1)
+- Gioco: voto del mese, XP e 10 gradi, obiettivo mensile e settimanale, traguardi, messaggi; schermata Progressi (1)
+- Quiz: gradi 1–3 sul proprio budget (1); gradi 4–10 finanza personale e investimenti, solo concetti (2)
+- Classifica tra amici in leghe con codice, facoltativa, con informativa (2)
+- Regole e formule: MODELLO-TEMI.md, MODELLO-GIOCO.md
+
 ## Modello dati
 Archivi, campi e relazioni: vedi MODELLO-DATI.md.

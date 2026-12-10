@@ -1,5 +1,5 @@
 # MODELLO DATI
-IndexedDB `budget` (codice: js/db/schema.js). v1 approvata in B1, in uso. v2 progettata il 2026-12-10 (temi e nucleo, dettagli in MODELLO-TEMI.md), da realizzare nel blocco "Temi e gioco".
+IndexedDB `budget` (codice: js/db/schema.js). v1 approvata in B1, in uso. v2 progettata il 2026-12-10 (temi e nucleo, dettagli in MODELLO-TEMI.md), da realizzare in T1 (archivi del gioco in T2).
 
 ## Regole
 - ID UUID; importi interi in centesimi con segno (− uscita, + entrata); date aaaa-mm-gg, mese aaaa-mm

@@ -27,3 +27,7 @@ Una riga per scelta, la più recente in fondo.
 - Obiettivi: 1 grande al mese (sul punto debole del mese prima) + 1 a settimana.
 - Quiz a gradi: budget → finanza personale → investimenti (solo concetti); gradi tarati perché gli investimenti arrivino verso la fine del primo anno fatto bene; grado 7 richiede anche il fondo emergenze avviato.
 - Classifica online invece della scheda via WhatsApp: Firebase gratuito, accesso anonimo, leghe con codice, facoltativa, Fase 2; soprannome chiesto solo all'ingresso in una lega; informativa obbligatoria su cosa viene inviato e cosa mai.
+
+## 2026-12-10 · Integrazione temi (fuori blocco)
+- Temi e gioco divisi in tre blocchi con sigla propria, senza rinumerare B0–B13: T1 Temi e nucleo e T2 Gioco dopo B6 e prima di B7; T3 Classifica dopo B10 (Fase 2).
+- Da B3 i nomi delle categorie passano solo da categoryLabel(), che in T1 diventa il nome a tema: le schermate di B3–B6 non si riscrivono.

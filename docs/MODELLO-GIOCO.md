@@ -1,5 +1,5 @@
 # MODELLO GIOCO
-Motore comune a tutti i mondi (vocabolari, chiavi e nucleo in MODELLO-TEMI.md). Progettato il 2026-12-10, da realizzare nel blocco "Temi e gioco".
+Motore comune a tutti i mondi (vocabolari, chiavi e nucleo in MODELLO-TEMI.md). Progettato il 2026-12-10, da realizzare in T2 (classifica in T3).
 
 ## Voto del mese (0–100)
 - Budget variabili 40: totale 30 (pieno fino al 100% del budget, 0 al 130%, lineare) + categorie non in rosso 10 (in proporzione)
