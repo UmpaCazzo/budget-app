@@ -1,5 +1,5 @@
 # MODELLO TEMI
-Parte dello schema v2 per temi, gioco e nucleo familiare; il resto in MODELLO-DATI.md.
+Parte dello schema v2 per temi e nucleo familiare; archivi base in MODELLO-DATI.md, motore e stato del gioco in MODELLO-GIOCO.md.
 
 ## Regole
 - settings: theme.world (none/financeBro/motori/fantasy/baddies), theme.showRealName (sì), theme.gameOn (sì; no in none), onboardingDone, household.people, household.pets ['dog','cat','other'], household.accountMode (personal/shared)
