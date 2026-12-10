@@ -17,19 +17,15 @@ Una riga per scelta, la più recente in fondo.
 - Limiti file: STATO 3.000, DECISIONI 4.000, SPEC 6.000, ARCHITETTURA 4.000, MODELLO-DATI 4.000 caratteri; codice ~300 righe per file. Da rivedere se il lavoro cresce.
 - File di riferimento e whiteboard si aggiornano solo alla chiusura della sessione, mai durante; la chiusura termina con la riga "Manutenzione: …".
 
-## 2026-12-09 · B1
-- Modello dati rivisto prima del codice: 13 archivi, dettaglio in MODELLO-DATI.md. Entrata confluisce in VoceFissa; Riporto calcolato; nuovi archivi fundPlans, monthCloses, imports; campi per giroconti, rimborsi e spese divise già previsti per evitare migrazioni.
-- ID UUID; importi in centesimi con segno (negativo = uscita).
-- Anche lo sforamento passa al mese dopo, in negativo.
-- Quota dei fondi pianificata per anno (fundPlans, 12 importi), non fissa nel fondo.
-- Gruppi di categorie = categorie con parentId, nessun archivio separato.
-- Hosting: GitHub Pages, repo pubblico UmpaCazzo/budget-app.
-- IndexedDB senza librerie: wrapper proprio.
-- Interfaccia: nei blocchi solo schermate essenziali e funzionali; rifinitura completa nel blocco finale B13.
+## 2026-12-09 · B1 e B2
+- Decisioni di dettaglio archiviate in claude/archivio/decisioni-B1-B2.md: modello dati, hosting, wrapper IndexedDB, bozze grezze e rifinitura in B13, gestione e tipo delle categorie.
 
-## 2026-12-09 · B2
-- Ogni blocco produce una bozza grezza, passibile di molte modifiche; rifinitura in B13.
-- Conti e Categorie si gestiscono da Impostazioni (schermate nascoste dalla barra).
-- Set di categorie predefinito approvato dall'utente (13 gruppi, 44 categorie, tra cui "Spese extra" per le spese straordinarie); caricato una sola volta al primo avvio (setting categoriesSeeded).
-- Il tipo si sceglie sul gruppo e le categorie lo ereditano, modificabile sulla singola categoria.
-- Nucleo familiare (componenti, conti personali o condivisi, animali): rimandato a un blocco successivo.
+## 2026-12-10 · Temi (progettazione, fuori blocco)
+- Temi di gioco per alleggerire il budget: ogni elemento giocoso deve anche informare.
+- Mondi: Nessun tema (base neutra), Finance Bro "Mindset", Motori "Endurance", Fantasy "La Campagna", Baddies "La tua era"; scelta al primo avvio, modificabile.
+- Meccaniche comuni (motore) + un file per mondo: vocabolario, categorie, frasi, progressione propria.
+- Ogni termine ha singolare, plurale, genere, emoji; tutti personalizzabili dall'utente, con "ripristina".
+- Categorie predefinite: nome a tema in evidenza, nome reale sotto (nascondibile); import, regole e backup usano il nome reale; le categorie create dall'utente tengono il loro nome.
+- Niente nomi, loghi, testi o marchi reali (artisti, guru, campionati, giochi); nessun consiglio d'investimento.
+- Classifica tra amici senza server: scheda con soli punteggi relativi al proprio piano, condivisa a mano.
+- Vocabolari approvati nel foglio "Vocabolari dei mondi" (link in STATO).
