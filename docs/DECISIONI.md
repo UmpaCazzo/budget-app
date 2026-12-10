@@ -21,13 +21,16 @@ Una riga per scelta, la più recente in fondo.
 - Archiviate in claude/archivio/decisioni-temi-2026-12-10.md: mondi, vocabolari, nomi a tema e nome reale, chiavi fisse, themeOverrides, nucleo familiare, animali. Regola guida: ogni elemento giocoso deve anche informare; niente marchi reali né consigli d'investimento.
 
 ## 2026-12-10 · Motore del gioco e classifica (fuori blocco)
-- Dettagli in MODELLO-GIOCO.md (nuovo file, tetto 4.000).
-- Due misure: voto del mese 0–100 relativo al proprio piano (pesi budget 40, fisse 20, fondi 20, costanza 20) e XP solo in crescita per i gradi; nessun punto negativo, nessuna serie giornaliera.
-- Contro i piani gonfiati: il voto usa il piano com'era il 1° del mese.
-- Obiettivi: 1 grande al mese (sul punto debole del mese prima) + 1 a settimana.
-- Quiz a gradi: budget → finanza personale → investimenti (solo concetti); gradi tarati perché gli investimenti arrivino verso la fine del primo anno fatto bene; grado 7 richiede anche il fondo emergenze avviato.
-- Classifica online invece della scheda via WhatsApp: Firebase gratuito, accesso anonimo, leghe con codice, facoltativa, Fase 2; soprannome chiesto solo all'ingresso in una lega; informativa obbligatoria su cosa viene inviato e cosa mai.
+- Archiviate in claude/archivio/decisioni-gioco-2026-12-10.md: voto del mese e XP, obiettivi, quiz a gradi, classifica su Firebase. Dettagli in MODELLO-GIOCO.md.
 
 ## 2026-12-10 · Integrazione temi (fuori blocco)
 - Temi e gioco divisi in tre blocchi con sigla propria, senza rinumerare B0–B13: T1 Temi e nucleo e T2 Gioco dopo B6 e prima di B7; T3 Classifica dopo B10 (Fase 2).
 - Da B3 i nomi delle categorie passano solo da categoryLabel(), che in T1 diventa il nome a tema: le schermate di B3–B6 non si riscrivono.
+
+## 2026-12-10 · B3 Piano annuale
+- Un solo modo di fare budget: le voci non mensili pesano in quote; tolta la gestione annuale "a scadenza" (valutare una spesa solo nel mese in cui accade va contro il budgeting).
+- Peso deciso dalla frequenza, niente scelta per voce: ricorrenti non mensili (anche tredicesima e quattordicesima) in 12 quote; uscite una tantum in quote fino alla scadenza; entrate una tantum nel mese in cui arrivano (incerte).
+- Il saldo cambia la cassa, non il budget: chi ha saldo semplicemente non spende le quote; "impegnato" è solo informativo.
+- Benchmark = Libero mensile = entrate − fisse − risparmio − variabili; le entrate stimate contano.
+- Sentinella: controlla la cassa mese per mese e propone correzioni; il piano cambia solo con il tocco dell'utente (niente modifiche automatiche: il benchmark non si muove da solo).
+- Termini del riepilogo (netto, libero, impegnato) come chiavi da tradurre nei mondi in T1.

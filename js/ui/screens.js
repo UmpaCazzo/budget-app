@@ -3,6 +3,7 @@
 import { exportAll } from '../db/db.js';
 import { renderAccounts } from './accounts/accountsScreen.js';
 import { renderCategories } from './categories/categoriesScreen.js';
+import { renderPlan } from './plan/planScreen.js';
 
 function placeholder(text) {
   return (el) => {
@@ -30,7 +31,7 @@ async function renderSettings(el) {
 
 export const SCREENS = [
   { id: 'mese', label: 'Mese', icon: '📅', render: placeholder('Scadenze e spese del mese: in arrivo.') },
-  { id: 'piano', label: 'Piano', icon: '🗂️', render: placeholder('Piano annuale: in arrivo.') },
+  { id: 'piano', label: 'Piano', icon: '🗂️', render: renderPlan },
   { id: 'movimenti', label: 'Movimenti', icon: '💳', render: placeholder('Elenco movimenti: in arrivo.') },
   { id: 'fondi', label: 'Fondi', icon: '🏦', render: placeholder('Fondi e risparmio: in arrivo.') },
   { id: 'analisi', label: 'Analisi', icon: '📊', render: placeholder('Previsto vs reale: in arrivo.') },

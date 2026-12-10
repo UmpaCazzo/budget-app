@@ -1,5 +1,5 @@
 # ARCHITETTURA
-Stato: confermata in B1; temi, gioco e classifica integrati il 2026-12-10.
+Stato: confermata in B1; temi, gioco e classifica integrati il 2026-12-10; Piano in B3.
 
 ## Principi
 - Costo zero, nessun server proprio: sito statico + dati sul dispositivo
@@ -9,7 +9,7 @@ Stato: confermata in B1; temi, gioco e classifica integrati il 2026-12-10.
 ## Componenti
 - **Hosting**: GitHub Pages, repo pubblico UmpaCazzo/budget-app, ramo main, cartella root → https://umpacazzo.github.io/budget-app/. Ospita solo il codice.
 - **Schermate**: Mese · Piano · Movimenti · Fondi · Analisi · Import · Impostazioni (backup, Conti, Categorie, Tema, Nucleo familiare, Classifica (2)); Benvenuto (primo avvio); Progressi (nascosta, dal Mese)
-- **Logica**: generatore scadenze · budget e riporti · fondi · regole · analisi · backup · lettore file · temi (nomi a tema) · gioco (voto, XP, obiettivi, traguardi, messaggi, quiz)
+- **Logica**: piano (planMath.js: calcoli puri senza database, testabili; plan.js: archivi) · generatore scadenze · budget e riporti · fondi · regole · analisi · backup · lettore file · temi (nomi a tema) · gioco (voto, XP, obiettivi, traguardi, messaggi, quiz)
 - **Dati**: IndexedDB, schema in MODELLO-DATI.md, MODELLO-TEMI.md, MODELLO-GIOCO.md
 - **Fuori dal dispositivo**: Firebase gratuito, solo per la classifica (Fase 2)
 
@@ -28,10 +28,10 @@ Stato: confermata in B1; temi, gioco e classifica integrati il 2026-12-10.
 /js/db/db.js        apertura, CRUD, scritture atomiche, export/import backup
 /js/logic/          conti, categorie, scadenze, budget, fondi, analisi, import
 /js/logic/game/     score, xp, goals, achievements, messages, quiz (T2)
-/js/themes/         themes.js (chiave → nome a tema) + un file per mondo: none, financeBro, motori, fantasy, baddies (T1)
+/js/themes/         themes.js (categoryLabel, categoryPath; da B3) + un file per mondo: none, financeBro, motori, fantasy, baddies (T1)
 /js/net/league.js   classifica su Firebase (T3)
 /js/ui/screens.js   elenco schermate (hidden = fuori dalla barra)
-/js/ui/components/  componenti comuni (moduli, importi)
+/js/ui/components/  componenti comuni (moduli: text, money, date, number, checkbox, select)
 /js/ui/<schermata>/ una cartella per schermata
 /lib/               librerie esterne
 /docs/              copia dei file di riferimento

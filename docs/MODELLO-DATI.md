@@ -4,11 +4,11 @@ IndexedDB `budget` (codice: js/db/schema.js). v1 approvata in B1, in uso. v2 pro
 ## Regole
 - ID UUID; importi interi in centesimi con segno (− uscita, + entrata); date aaaa-mm-gg, mese aaaa-mm
 - Conti, categorie, voci, fondi: si archiviano (`archived`), non si cancellano
-- Calcolati, mai salvati: saldi dei conti, saldi dei fondi, riporti del mese in corso
+- Calcolati, mai salvati: saldi dei conti, saldi dei fondi, riporti del mese in corso, peso delle voci sul budget, impegnato (js/logic/planMath.js)
 - Cambio schema = nuova versione del database + migrazione in schema.js; il backup JSON riporta schemaVersion
 
 ## Archivi: campi · indici
-- **settings**: key, value (anno attivo, ultimo backup, categoriesSeeded…; v2: theme.*, household.*, onboardingDone)
+- **settings**: key, value (activeYear, plan.<anno> {startBalance: null = dai conti}, planView, ultimo backup, categoriesSeeded…; v2: theme.*, household.*, onboardingDone)
 - **accounts**: name, type (checking/card/cash/savings), openingBalance, openingDate, bankProfileId?, order
 - **categories**: name (nome reale), parentId (null = gruppo), type (income/fixed/variable/saving), order; v2: key?, emoji? · parentId; v2: key
 - **fixedItems** (anche le entrate): year, name, categoryId, amount, estimated, frequency, startMonth, dueDay, accountId · year
@@ -29,4 +29,4 @@ IndexedDB `budget` (codice: js/db/schema.js). v1 approvata in B1, in uso. v2 pro
 - Quota fondo: per anno in fundPlans; per gli accantonamenti proposta = importo / mesi mancanti, modificabile
 - Giroconto = movimento con toAccountId (senza categoria); rimborso = importo positivo su categoria di spesa; spesa divisa = splits [{categoryId, amount}]
 - Riporto: avanzo e sforamento passano al mese dopo; calcolato, fissato in monthCloses alla chiusura del mese (fase 2)
-- Nuovo anno: copia fixedItems, variableBudgets, fundPlans cambiando year; conti e fondi restano
+- Nuovo anno: copia fixedItems, variableBudgets, fundPlans cambiando year; conti e fondi restano; il saldo al 1° gennaio si ricalcola dai conti

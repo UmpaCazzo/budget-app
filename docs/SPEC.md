@@ -7,15 +7,23 @@ Fase tra parentesi: (1) prima versione, (2), (3).
 - Categorie a due livelli (gruppo > categoria); tipo: entrata, fissa, variabile, risparmio; set predefinito (1)
 
 ## Piano annuale (preventivo)
-- Voci fisse: nome, categoria, importo (anche stimato), frequenza (mensile, bimestrale, trimestrale, semestrale, annuale, una tantum), mese/giorno scadenza, conto (1)
+- Voci fisse ed entrate: nome, categoria, importo (anche stimato), frequenza (mensile, bimestrale, trimestrale, semestrale, annuale, una tantum), mese/giorno prima scadenza, conto (1)
+- Frequenza e mese proposti per le categorie tipiche (tredicesima annuale a dicembre, quattordicesima a luglio, bollo annuale, luce bimestrale…), modificabili (1)
+- Suggerimento sulle stime: spese per eccesso, entrate per difetto (1)
 - Budget variabili: importo per categoria, uguale o diverso mese per mese (1)
-- Entrate: stipendio, tredicesima, quattordicesima, altre; gestite come voci fisse di categoria entrata (1)
+- Peso sul budget, deciso dalla frequenza, uguale per tutti (1):
+  - mensile: nel mese
+  - ricorrente non mensile, entrata o uscita: 12 quote
+  - uscita una tantum: quote dai mesi prima fino alla scadenza
+  - entrata una tantum: nel mese in cui arriva
+- Riepilogo (1): Entrate − Fisse (− Risparmio, con i Fondi) = Netto dopo le fisse − Variabili = **Libero mensile** (benchmark), al mese e all'anno; saldo al 1° gennaio (dai conti o a mano), saldo previsto al 31/12, impegnato per le quote
+- Sentinella (1): avvisa i mesi in cui il saldo previsto va sotto zero; propone di aumentare le quote e la applica solo con il tocco dell'utente
+- Griglia: categorie × mesi, trimestri o anno; totali, netto, libero, saldo previsto, impegnato (1)
 - Fondi (1):
   - accantonamento spese grosse: importo, mese della spesa, quota mensile proposta
   - risparmio: quota mensile, obiettivo (importo/data) facoltativo
   - quote pianificate per anno, mese per mese (anche 0)
   - saldo del fondo progressivo
-- Griglia anno: categorie × 12 mesi, totali, saldo previsto mensile e cumulato (1)
 
 ## Mese (consuntivo)
 - Scadenze fisse generate dal piano all'apertura del mese (1)
@@ -24,7 +32,7 @@ Fase tra parentesi: (1) prima versione, (2), (3).
 - Inserimento rapido variabili: importo, categoria, data (oggi), conto, nota; categorie frequenti in cima (1)
 - Spese fuori piano marcate "impreviste" (1)
 - Riepilogo per categoria: previsto, speso, residuo; verde/giallo/rosso (1)
-- Riporti: avanzo e sforamento passano al mese dopo (1)
+- Riporti: il libero reale meno il previsto passa al mese dopo; avanzo allarga, sforamento stringe (1)
 - Chiusura mese con riepilogo e promemoria backup (2)
 
 ## Analisi

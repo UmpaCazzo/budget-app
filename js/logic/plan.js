@@ -1,0 +1,108 @@
+// Piano annuale: anno attivo, impostazioni del piano, voci fisse, budget variabili, copia anno.
+
+import { getAll, getAllByIndex, put, write, getSetting, setSetting, newId } from '../db/db.js';
+import { listAccounts } from './accounts.js';
+import { computePlan } from './planMath.js';
+
+export async function getActiveYear() {
+  return getSetting('activeYear', new Date().getFullYear());
+}
+
+export const setActiveYear = (year) => setSetting('activeYear', year);
+
+// Impostazioni per anno: startBalance (null = calcolato dai conti).
+export async function getPlanSettings(year) {
+  return { startBalance: null, ...(await getSetting(`plan.${year}`, {})) };
+}
+
+export async function savePlanSettings(year, settings) {
+  await setSetting(`plan.${year}`, settings);
+}
+
+// Saldo dei conti attivi al 1° gennaio: saldo iniziale + movimenti precedenti all'anno.
+export async function balanceAtYearStart(year) {
+  const accounts = await listAccounts();
+  const before = `${year}-01-01`;
+  let total = 0;
+  for (const a of accounts) {
+    const range = IDBKeyRange.bound([a.id, ''], [a.id, before], false, true);
+    const txs = await getAllByIndex('transactions', 'accountDate', range);
+    total += (a.openingBalance || 0) + txs.filter((t) => t.date >= (a.openingDate || '')).reduce((s, t) => s + (t.amount || 0), 0);
+  }
+  return total;
+}
+
+// ---- Voci fisse (anche entrate) ----
+
+export async function listFixedItems(year, { includeArchived = false } = {}) {
+  const items = await getAllByIndex('fixedItems', 'year', year);
+  return items
+    .filter((i) => includeArchived || !i.archived)
+    .sort((a, b) => (a.startMonth - b.startMonth) || a.name.localeCompare(b.name));
+}
+
+// amount arriva positivo dal modulo: il segno dipende dal tipo di categoria.
+export async function saveFixedItem(data, category) {
+  if (!data.name) throw new Error('Il nome è obbligatorio');
+  if (!category) throw new Error('Scegli una categoria');
+  if (!data.amount) throw new Error('Importo: inserisci un valore');
+  const dueDay = Number(data.dueDay) || 1;
+  if (dueDay < 1 || dueDay > 31) throw new Error('Giorno di scadenza: da 1 a 31');
+  const abs = Math.abs(data.amount);
+  return put('fixedItems', {
+    archived: false,
+    ...data,
+    amount: category.type === 'income' ? abs : -abs,
+    startMonth: Number(data.startMonth) || 1,
+    dueDay,
+    accountId: data.accountId || null,
+  });
+}
+
+export const setFixedItemArchived = (item, archived) => put('fixedItems', { ...item, archived });
+
+// ---- Budget variabili (importi positivi = spesa prevista) ----
+
+export async function listVariableBudgets(year) {
+  return getAllByIndex('variableBudgets', 'year', year);
+}
+
+export async function saveVariableBudget(year, categoryId, months, existing) {
+  const clean = months.map((v) => Math.max(0, Math.round(v || 0)));
+  return put('variableBudgets', { ...(existing || {}), year, categoryId, months: clean });
+}
+
+// ---- Calcolo completo per la schermata ----
+
+export async function loadPlan(year) {
+  const [items, budgets, categories, settings] = await Promise.all([
+    listFixedItems(year), listVariableBudgets(year), getAll('categories'), getPlanSettings(year),
+  ]);
+  const computedStart = await balanceAtYearStart(year);
+  const startBalance = settings.startBalance ?? computedStart;
+  const active = categories.filter((c) => !c.archived);
+  const usable = new Set(active.map((c) => c.id));
+  const calc = computePlan({
+    items: items.filter((i) => usable.has(i.categoryId)),
+    budgets: budgets.filter((b) => usable.has(b.categoryId)),
+    categories, startBalance,
+  });
+  return { year, items, budgets, categories, settings, computedStart, startBalance, calc };
+}
+
+// ---- Nuovo anno: copia voci fisse e budget variabili (il saldo iniziale si ricalcola) ----
+
+export async function hasPlan(year) {
+  const [items, budgets] = await Promise.all([listFixedItems(year), listVariableBudgets(year)]);
+  return items.length + budgets.length > 0;
+}
+
+export async function copyPlan(fromYear, toYear) {
+  if (await hasPlan(toYear)) throw new Error(`Il piano ${toYear} contiene già delle voci`);
+  const items = await listFixedItems(fromYear);
+  const budgets = await listVariableBudgets(fromYear);
+  await write(['fixedItems', 'variableBudgets'], (tx) => {
+    items.forEach((i) => tx.put('fixedItems', { ...i, id: newId(), year: toYear }));
+    budgets.forEach((b) => tx.put('variableBudgets', { ...b, id: newId(), year: toYear }));
+  });
+}
