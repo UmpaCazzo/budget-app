@@ -19,29 +19,33 @@ export const DEFAULT_CATEGORIES = [
 // Proposte per le voci fisse: scelta la categoria, il modulo imposta frequenza (e mese, se indicato).
 // key = chiave futura (schema v2); finché le chiavi non sono nel database si cerca per nome.
 // month: mese della prima scadenza (1–12); months: mesi già spuntati per "Mesi a scelta";
-// locked: frequenza non modificabile (il mese sì).
+// locked: frequenza non modificabile (il mese sì); emoji: icona del riquadro di scelta.
 export const PLAN_PROPOSALS = [
-  { key: 'income.salary', name: 'Stipendio', frequency: 'monthly', locked: true },
-  { key: 'income.thirteenth', name: 'Tredicesima', frequency: 'annual', month: 12, locked: true },
-  { key: 'income.fourteenth', name: 'Quattordicesima', frequency: 'annual', month: 7, locked: true },
-  { key: 'home.housing', name: 'Affitto o mutuo', frequency: 'monthly' },
-  { key: 'home.condo', name: 'Condominio', frequency: 'custom', months: [] },
-  { key: 'home.electricity', name: 'Luce', frequency: 'bimonthly' },
-  { key: 'home.gas', name: 'Gas', frequency: 'bimonthly' },
-  { key: 'home.water', name: 'Acqua', frequency: 'annual' },
-  { key: 'home.internet', name: 'Internet', frequency: 'monthly' },
-  { key: 'home.wasteTax', name: 'TARI', frequency: 'semiannual' },
-  { key: 'carFixed.insurance', name: 'Assicurazione auto', frequency: 'annual' },
-  { key: 'carFixed.roadTax', name: 'Bollo auto', frequency: 'annual' },
-  { key: 'carFixed.inspection', name: 'Revisione', frequency: 'once' },
-  { key: 'carFixed.service', name: 'Tagliando', frequency: 'annual' },
-  { key: 'carFixed.maintenance', name: 'Manutenzione programmata', frequency: 'annual' },
-  { key: 'carFixed.otherInsurance', name: 'Altre assicurazioni', frequency: 'annual' },
-  { key: 'subs.phone', name: 'Abbonamento telefono', frequency: 'monthly' },
-  { key: 'subs.streaming', name: 'Streaming e app', frequency: 'monthly' },
-  { key: 'subs.gym', name: 'Palestra', frequency: 'monthly' },
-  { key: 'subs.taxes', name: 'Tasse e imposte', frequency: 'annual' },
+  { key: 'income.salary', name: 'Stipendio', emoji: '💼', frequency: 'monthly', locked: true },
+  { key: 'income.thirteenth', name: 'Tredicesima', emoji: '🎄', frequency: 'annual', month: 12, locked: true },
+  { key: 'income.fourteenth', name: 'Quattordicesima', emoji: '☀️', frequency: 'annual', month: 7, locked: true },
+  { key: 'home.housing', name: 'Affitto o mutuo', emoji: '🏠', frequency: 'monthly' },
+  { key: 'home.condo', name: 'Condominio', emoji: '🏢', frequency: 'custom', months: [] },
+  { key: 'home.electricity', name: 'Luce', emoji: '💡', frequency: 'bimonthly' },
+  { key: 'home.gas', name: 'Gas', emoji: '🔥', frequency: 'bimonthly' },
+  { key: 'home.water', name: 'Acqua', emoji: '🚰', frequency: 'annual' },
+  { key: 'home.internet', name: 'Internet', emoji: '📶', frequency: 'monthly' },
+  { key: 'home.wasteTax', name: 'TARI', emoji: '🗑️', frequency: 'semiannual' },
+  { key: 'carFixed.insurance', name: 'Assicurazione auto', emoji: '🛡️', frequency: 'annual' },
+  { key: 'carFixed.roadTax', name: 'Bollo auto', emoji: '🧾', frequency: 'annual' },
+  { key: 'carFixed.inspection', name: 'Revisione', emoji: '🔍', frequency: 'once' },
+  { key: 'carFixed.service', name: 'Tagliando', emoji: '🔧', frequency: 'annual' },
+  { key: 'carFixed.maintenance', name: 'Manutenzione programmata', emoji: '🛠️', frequency: 'annual' },
+  { key: 'carFixed.otherInsurance', name: 'Altre assicurazioni', emoji: '📄', frequency: 'annual' },
+  { key: 'subs.phone', name: 'Abbonamento telefono', emoji: '📱', frequency: 'monthly' },
+  { key: 'subs.streaming', name: 'Streaming e app', emoji: '📺', frequency: 'monthly' },
+  { key: 'subs.gym', name: 'Palestra', emoji: '🏋️', frequency: 'monthly' },
+  { key: 'subs.taxes', name: 'Tasse e imposte', emoji: '🏛️', frequency: 'annual' },
 ];
+
+// Emoji per le categorie predefinite senza proposta di frequenza.
+const EXTRA_EMOJI = [{ key: 'income.other', name: 'Altre entrate', emoji: '➕' }];
+export const DEFAULT_EMOJI = '🏷️';
 
 const norm = (s) => String(s || '').trim().toLowerCase();
 
@@ -70,4 +74,11 @@ export function cutRank(category) {
   if (!category || category.type !== 'variable') return null;
   const k = CUT_PRIORITY.findIndex((p) => (category.key ? p.key === category.key : norm(p.name) === norm(category.name)));
   return k < 0 ? null : k;
+}
+
+// Emoji del riquadro: per chiave se presente, altrimenti per nome; generica per le categorie dell'utente.
+export function categoryEmoji(category) {
+  if (category?.emoji) return category.emoji;
+  const match = (p) => (category?.key ? p.key === category.key : norm(p.name) === norm(category?.name));
+  return (PLAN_PROPOSALS.find(match) || EXTRA_EMOJI.find(match))?.emoji || DEFAULT_EMOJI;
 }

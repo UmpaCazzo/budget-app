@@ -138,3 +138,10 @@ test('proposte: per nome finché non ci sono le chiavi, poi per chiave', () => {
 test('proposte: frequenza fissata solo per Stipendio, Tredicesima e Quattordicesima', () => {
   assert.deepEqual(PLAN_PROPOSALS.filter((p) => p.locked).map((p) => p.name), ['Stipendio', 'Tredicesima', 'Quattordicesima']);
 });
+
+test('emoji: per nome, generica per le categorie dell\'utente', async () => {
+  const { categoryEmoji, DEFAULT_EMOJI } = await import('../js/logic/defaultCategories.js');
+  assert.equal(categoryEmoji({ name: 'Luce' }), '💡');
+  assert.equal(categoryEmoji({ name: 'Altre entrate' }), '➕');
+  assert.equal(categoryEmoji({ name: 'Mia voce' }), DEFAULT_EMOJI);
+});

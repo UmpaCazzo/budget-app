@@ -2,13 +2,14 @@
 
 import { esc, formatMoney } from '../components/dom.js';
 import { createForm } from '../components/form.js';
+import { createTilePicker } from '../components/tilePicker.js';
 import { categoryLabel } from '../../themes/themes.js';
 import { listAccounts } from '../../logic/accounts.js';
 import { listFixedItems, saveFixedItem, setFixedItemArchived } from '../../logic/plan.js';
 import {
   FREQUENCIES, frequencyLabel, MONTHS, MONTHS_LONG, occurrences, itemCost, isSpread, sum, customMonths,
 } from '../../logic/planMath.js';
-import { planProposalFor } from '../../logic/defaultCategories.js';
+import { planProposalFor, categoryEmoji } from '../../logic/defaultCategories.js';
 
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
 
@@ -20,14 +21,16 @@ export async function renderFixedSection(el, p, refresh) {
 
   // Categorie utilizzabili: entrate e fisse, non archiviate, solo quelle dentro un gruppo.
   const groups = categories.filter((c) => !c.parentId && !c.archived).sort(byOrder);
-  // Si mostra solo il nome della categoria: il gruppo serve solo per i resoconti.
-  const choicesOf = (type) => groups.flatMap((g) => categories
-    .filter((c) => c.parentId === g.id && !c.archived && c.type === type)
-    .sort(byOrder)
-    .map((c) => ({ value: c.id, label: categoryLabel(c) })));
-  const choices = { income: choicesOf('income'), fixed: choicesOf('fixed') };
-  const KINDS = [{ value: 'income', label: 'Entrata' }, { value: 'fixed', label: 'Spesa fissa' }]
-    .filter((k) => choices[k.value].length);
+  // Riquadri per tipo, divisi per gruppo (il gruppo orienta nella griglia; nel modulo solo il nome).
+  const tileGroups = (type) => groups.map((g) => ({
+    title: categoryLabel(g),
+    tiles: categories.filter((c) => c.parentId === g.id && !c.archived && c.type === type).sort(byOrder)
+      .map((c) => ({ value: c.id, label: categoryLabel(c), emoji: categoryEmoji(c) })),
+  })).filter((g) => g.tiles.length);
+  const KINDS = {
+    income: { title: 'Nuova entrata', hint: 'Scegli il tipo di entrata', button: '+ Entrata' },
+    fixed: { title: 'Nuova spesa fissa', hint: 'Scegli la spesa', button: '+ Spesa fissa' },
+  };
 
   const itemRow = (i) => {
     const cat = catById(i.categoryId);
@@ -65,7 +68,8 @@ export async function renderFixedSection(el, p, refresh) {
   el.innerHTML = `
     <div id="fixed-form"></div>
     <div class="card">
-      <div class="row"><h2 class="grow">Entrate e spese fisse</h2><button class="primary" data-new>+ Nuova voce</button></div>
+      <h2>Entrate e spese fisse</h2>
+      <div class="row"><button class="primary grow" data-new="income">${KINDS.income.button}</button><button class="primary grow" data-new="fixed">${KINDS.fixed.button}</button></div>
       <h3>Entrate</h3>${list(incomes, 'Nessuna entrata: aggiungi stipendio, tredicesima…')}
       <h3>Spese fisse</h3>${list(expenses, 'Nessuna spesa fissa: aggiungi affitto, bollette, assicurazioni…')}
       ${archived.length ? `<details><summary>Archiviate (${archived.length})</summary><ul class="list">${archived.map(itemRow).join('')}</ul></details>` : ''}
@@ -73,11 +77,36 @@ export async function renderFixedSection(el, p, refresh) {
 
   const slot = el.querySelector('#fixed-form');
   const all = [...p.items, ...archived];
-  const openForm = (item) => {
-    if (!KINDS.length) { slot.innerHTML = '<p class="card error">Nessuna categoria di tipo Entrata o Fissa: creane una in Impostazioni → Categorie.</p>'; return; }
+  const close = () => slot.replaceChildren();
+  const show = (node) => { slot.replaceChildren(node); slot.scrollIntoView({ block: 'start' }); };
+
+  // Griglia di scelta della categoria; item presente = cambio categoria di una voce esistente.
+  const openPicker = (kind, item = null) => {
+    const groupsOfKind = tileGroups(kind);
+    if (!groupsOfKind.length) {
+      slot.innerHTML = '<p class="card error">Nessuna categoria di questo tipo: creane una in Impostazioni → Categorie.</p>';
+      return;
+    }
+    const footer = kind === 'fixed'
+      ? '<p class="small muted picker-foot">Spese variabili (spesa, svago, carburante…)? <a href="#variable" data-goto-variable>Budget spese variabili</a></p>'
+      : '';
+    const picker = createTilePicker({
+      ...KINDS[kind], ...(item ? { title: 'Cambia categoria' } : {}), groups: groupsOfKind, footer,
+      onPick: (categoryId) => openForm(item, categoryId),
+      onCancel: () => (item ? openForm(item, item.categoryId) : close()),
+    });
+    picker.querySelector('[data-goto-variable]')?.addEventListener('click', (e) => {
+      e.preventDefault(); close();
+      document.getElementById('variable')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    show(picker);
+  };
+
+  // Modulo senza Tipo e Categoria: la categoria è scelta dalla griglia ("cambia" per tornarci).
+  const openForm = (item, categoryId) => {
+    const cat = catById(categoryId);
+    const kind = cat?.type === 'income' ? 'income' : 'fixed';
     const fields = [
-      { name: 'kind', label: 'Tipo', type: 'select', options: KINDS },
-      { name: 'categoryId', label: 'Categoria', type: 'select', options: [] },
       { name: 'name', label: 'Nome', type: 'text', required: true },
       { name: 'amount', label: 'Importo per scadenza (€)', type: 'money' },
       { name: 'estimated', label: 'Importo stimato', type: 'checkbox',
@@ -91,25 +120,31 @@ export async function renderFixedSection(el, p, refresh) {
       { name: 'accountId', label: 'Conto', type: 'select',
         options: [{ value: '', label: '—' }, ...accounts.map((a) => ({ value: a.id, label: a.name }))] },
     ];
-    const kind = (item && catById(item.categoryId)?.type === 'income') || !choices.fixed.length ? 'income' : 'fixed';
     const values = item
-      ? { ...item, kind, amount: Math.abs(item.amount), accountId: item.accountId || '' }
-      : { kind, frequency: 'monthly', startMonth: 1, dueDay: 1, accountId: accounts[0]?.id || '' };
-    slot.replaceChildren(createForm({
+      ? { ...item, amount: Math.abs(item.amount), accountId: item.accountId || '' }
+      : { frequency: 'monthly', startMonth: 1, dueDay: 1, accountId: accounts[0]?.id || '' };
+    const form = createForm({
       fields, values,
       submitLabel: item ? 'Salva modifiche' : 'Aggiungi voce',
       onSubmit: async (v) => {
-        delete v.kind;
         if (v.frequency === 'custom') {
           if (!v.months.length) throw new Error('Mesi delle rate: spunta almeno un mese');
           v.startMonth = Math.min(...v.months);
         } else v.months = undefined;
-        await saveFixedItem({ ...(item || {}), ...v, year }, catById(v.categoryId));
+        await saveFixedItem({ ...(item || {}), ...v, categoryId, year }, cat);
         await refresh();
       },
-      onCancel: () => slot.replaceChildren(),
-    }));
-    const form = slot.querySelector('form');
+      onCancel: close,
+    });
+
+    // Testata: emoji e nome della categoria, "cambia" torna alla griglia.
+    const head = document.createElement('div');
+    head.className = 'form-head';
+    head.innerHTML = `<span aria-hidden="true">${esc(categoryEmoji(cat))}</span><span>${esc(cat ? categoryLabel(cat) : 'Categoria mancante')}</span>
+      <button type="button" class="link" data-change>cambia</button>`;
+    head.querySelector('[data-change]').addEventListener('click', () => openPicker(kind, item));
+    form.prepend(head);
+
     const field = (n) => form.querySelector(`[data-field="${n}"]`);
     const freqSel = form.elements.frequency;
     const showFields = () => {
@@ -117,64 +152,39 @@ export async function renderFixedSection(el, p, refresh) {
       field('months').hidden = !custom;
       field('startMonth').hidden = custom;
     };
-    // Categorie del tipo scelto; quella della voce resta selezionata se c'è.
-    const catSel = form.elements.categoryId;
-    const fillCategories = () => {
-      const list = choices[form.elements.kind.value] || [];
-      catSel.innerHTML = list.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
-      if (item && list.some((o) => o.value === item.categoryId)) catSel.value = item.categoryId;
-    };
-    // Frequenza fissata per alcune entrate (Stipendio, Tredicesima, Quattordicesima).
+    freqSel.addEventListener('change', showFields);
+
+    // Proposta della categoria: frequenza bloccata per alcune entrate (Stipendio, Tredicesima,
+    // Quattordicesima); per una voce nuova, o cambiando categoria, anche frequenza, mese, mesi e nome.
+    const prop = planProposalFor(cat);
     const freqHint = field('frequency').querySelector('[data-hint]');
-    const freqHintText = freqHint.textContent;
-    const lockFrequency = (prop) => {
-      const locked = Boolean(prop?.locked);
-      if (locked) freqSel.value = prop.frequency;
-      freqSel.disabled = locked;
-      freqHint.textContent = locked ? 'Fissata per questa categoria.' : freqHintText;
-    };
-    // Proposta per categoria: per una voce nuova frequenza, mese e mesi (e il nome se vuoto);
-    // per una voce esistente solo il blocco della frequenza.
-    let autoName = '';
-    const applyProposal = (fillName) => {
-      const cat = catById(catSel.value);
-      const prop = planProposalFor(cat);
-      lockFrequency(prop);
-      if (!prop || item) { showFields(); return; }
+    if (prop?.locked) {
+      freqSel.value = prop.frequency;
+      freqSel.disabled = true;
+      freqHint.textContent = 'Fissata per questa categoria.';
+    }
+    const changed = item && item.categoryId !== categoryId;
+    if (prop && (!item || changed)) {
       freqSel.value = prop.frequency;
       if (prop.month) form.elements.startMonth.value = String(prop.month);
       if (prop.months) {
         const on = new Set(prop.months);
         form.querySelectorAll('input[name="months"]').forEach((c) => { c.checked = on.has(Number(c.value)); });
       }
-      // il nome si propone se è vuoto o è ancora quello proposto prima (non scritto a mano)
-      const nameIn = form.elements.name;
-      if (fillName && (!nameIn.value.trim() || nameIn.value === autoName)) { nameIn.value = cat.name; autoName = cat.name; }
-      showFields();
-    };
-    freqSel.addEventListener('change', showFields);
-    form.elements.kind.addEventListener('change', () => { fillCategories(); applyProposal(true); });
-    catSel.addEventListener('change', () => applyProposal(true));
-    fillCategories();
-    applyProposal(true);
-    // Le variabili non sono voci fisse: rimando al riquadro dei budget, più in basso.
-    const note = document.createElement('span');
-    note.className = 'muted small';
-    note.innerHTML = 'Le spese variabili (spesa, svago, carburante…) si pianificano nel riquadro '
-      + '<a href="#variable" data-goto-variable>Budget spese variabili</a>, più in basso.';
-    note.querySelector('a').addEventListener('click', (e) => {
-      e.preventDefault();
-      document.getElementById('variable')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-    field('kind').append(note);
-    form.elements.kind.focus();
-    slot.scrollIntoView({ block: 'nearest' });
+    }
+    // nome: quello della categoria per una voce nuova; cambiando categoria si aggiorna se era quello vecchio
+    const oldCat = item && catById(item.categoryId);
+    if (cat && (!item || (changed && item.name === oldCat?.name))) form.elements.name.value = cat.name;
+    showFields();
+
+    show(form);
+    form.elements.amount.focus();
   };
 
   const byId = (id) => all.find((i) => i.id === id);
   const on = (sel, fn) => el.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => fn(b)));
-  on('[data-new]', () => openForm(null));
-  on('[data-edit]', (b) => openForm(byId(b.dataset.edit)));
+  on('[data-new]', (b) => openPicker(b.dataset.new));
+  on('[data-edit]', (b) => { const i = byId(b.dataset.edit); openForm(i, i.categoryId); });
   on('[data-archive]', async (b) => { await setFixedItemArchived(byId(b.dataset.archive), true); await refresh(); });
   on('[data-restore]', async (b) => { await setFixedItemArchived(byId(b.dataset.restore), false); await refresh(); });
 }
