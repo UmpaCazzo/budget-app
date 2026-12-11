@@ -1,8 +1,12 @@
 // Modulo generico: crea un <form> dai campi descritti e restituisce i valori al salvataggio.
-// field: { name, label, type: 'text'|'money'|'date'|'number'|'checkbox'|'select', options?: [{value, label}],
-//          required?, min?, max?, hint? }
+// field: { name, label, type: 'text'|'money'|'date'|'number'|'checkbox'|'select'|'months',
+//          options?: [{value, label}], required?, min?, max?, hint? }
+// 'months': 12 caselle; valore = elenco dei mesi spuntati (1–12).
+// Ogni campo sta in un <div data-field="nome">, così chi usa il modulo può nasconderlo.
 
 import { esc, centsToInput, parseMoney } from './dom.js';
+
+const MONTH_SHORT = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
 
 function inputHtml(f, value) {
   const id = `f-${f.name}`;
@@ -11,6 +15,12 @@ function inputHtml(f, value) {
       `<option value="${esc(o.value)}"${String(o.value) === String(value ?? '') ? ' selected' : ''}>${esc(o.label)}</option>`
     ).join('');
     return `<select id="${id}" name="${f.name}">${opts}</select>`;
+  }
+  if (f.type === 'months') {
+    const on = new Set((value || []).map(Number));
+    return `<div class="months-pick" id="${id}">${MONTH_SHORT.map((m, k) =>
+      `<label class="check"><input type="checkbox" name="${f.name}" value="${k + 1}"${on.has(k + 1) ? ' checked' : ''}> ${m}</label>`
+    ).join('')}</div>`;
   }
   if (f.type === 'checkbox') {
     return `<input id="${id}" name="${f.name}" type="checkbox"${value ? ' checked' : ''}>`;
@@ -30,11 +40,11 @@ export function createForm({ fields, values = {}, submitLabel = 'Salva', onSubmi
   const form = document.createElement('form');
   form.className = 'form card';
   form.innerHTML = fields.map((f) => {
-    const hint = f.hint ? `<span class="muted small">${esc(f.hint)}</span>` : '';
-    if (f.type === 'checkbox') {
-      return `<label class="check" for="f-${f.name}">${inputHtml(f, values[f.name])} ${esc(f.label)}</label>${hint}`;
-    }
-    return `<label for="f-${f.name}">${esc(f.label)}</label>${inputHtml(f, values[f.name])}${hint}`;
+    const hint = f.hint ? `<span class="muted small" data-hint>${esc(f.hint)}</span>` : '';
+    const body = f.type === 'checkbox'
+      ? `<label class="check" for="f-${f.name}">${inputHtml(f, values[f.name])} ${esc(f.label)}</label>${hint}`
+      : `<label for="f-${f.name}">${esc(f.label)}</label>${inputHtml(f, values[f.name])}${hint}`;
+    return `<div class="field" data-field="${f.name}">${body}</div>`;
   }).join('') + `
     <p class="error" hidden></p>
     <div class="actions">
@@ -49,6 +59,10 @@ export function createForm({ fields, values = {}, submitLabel = 'Salva', onSubmi
     try {
       const out = {};
       for (const f of fields) {
+        if (f.type === 'months') {
+          out[f.name] = [...form.querySelectorAll(`input[name="${f.name}"]:checked`)].map((c) => Number(c.value));
+          continue;
+        }
         const input = form.elements[f.name];
         const raw = input.value;
         if (f.type === 'checkbox') {

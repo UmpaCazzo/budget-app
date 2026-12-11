@@ -6,8 +6,9 @@ import { categoryLabel, categoryPath } from '../../themes/themes.js';
 import { listAccounts } from '../../logic/accounts.js';
 import { listFixedItems, saveFixedItem, setFixedItemArchived } from '../../logic/plan.js';
 import {
-  FREQUENCIES, frequencyLabel, MONTHS_LONG, occurrences, itemCost, isSpread, sum,
+  FREQUENCIES, frequencyLabel, MONTHS, MONTHS_LONG, occurrences, itemCost, isSpread, sum, customMonths,
 } from '../../logic/planMath.js';
+import { planProposalFor } from '../../logic/defaultCategories.js';
 
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
 
@@ -35,7 +36,9 @@ export async function renderFixedSection(el, p, refresh) {
       : `quota ${formatMoney(quota)}/mese`;
     const when = i.frequency === 'once'
       ? `${i.dueDay} ${MONTHS_LONG[i.startMonth - 1]}`
-      : `dal ${i.dueDay} ${MONTHS_LONG[i.startMonth - 1]}`;
+      : i.frequency === 'custom'
+        ? `il ${i.dueDay} di ${customMonths(i).map((m) => MONTHS[m - 1].toLowerCase()).join(', ')}`
+        : `dal ${i.dueDay} ${MONTHS_LONG[i.startMonth - 1]}`;
     return `
       <li class="row">
         <div class="grow">
@@ -76,6 +79,7 @@ export async function renderFixedSection(el, p, refresh) {
         hint: 'Stima prudente: arrotonda le spese per eccesso e le entrate per difetto.' },
       { name: 'frequency', label: 'Frequenza', type: 'select', options: FREQUENCIES,
         hint: 'Le voci non mensili pesano sul budget in quote: su 12 mesi se si ripetono; le spese una tantum sui mesi fino alla scadenza.' },
+      { name: 'months', label: 'Mesi delle rate', type: 'months', hint: 'Spunta da 1 a 12 mesi.' },
       { name: 'startMonth', label: 'Mese della prima scadenza dell\'anno', type: 'select',
         options: MONTHS_LONG.map((m, k) => ({ value: k + 1, label: m })) },
       { name: 'dueDay', label: 'Giorno di scadenza', type: 'number', min: 1, max: 31 },
@@ -89,11 +93,43 @@ export async function renderFixedSection(el, p, refresh) {
       fields, values,
       submitLabel: item ? 'Salva modifiche' : 'Aggiungi voce',
       onSubmit: async (v) => {
+        if (v.frequency === 'custom') {
+          if (!v.months.length) throw new Error('Mesi delle rate: spunta almeno un mese');
+          v.startMonth = Math.min(...v.months);
+        } else v.months = undefined;
         await saveFixedItem({ ...(item || {}), ...v, year }, catById(v.categoryId));
         await refresh();
       },
       onCancel: () => slot.replaceChildren(),
     }));
+    const form = slot.querySelector('form');
+    const field = (n) => form.querySelector(`[data-field="${n}"]`);
+    const freqSel = form.elements.frequency;
+    const showFields = () => {
+      const custom = freqSel.value === 'custom';
+      field('months').hidden = !custom;
+      field('startMonth').hidden = custom;
+    };
+    // Proposta per categoria (solo per una voce nuova): frequenza, mese e mesi; il nome se vuoto.
+    const applyProposal = (fillName) => {
+      const cat = catById(form.elements.categoryId.value);
+      const prop = planProposalFor(cat);
+      if (!prop) return;
+      freqSel.value = prop.frequency;
+      if (prop.month) form.elements.startMonth.value = String(prop.month);
+      if (prop.months) {
+        const on = new Set(prop.months);
+        form.querySelectorAll('input[name="months"]').forEach((c) => { c.checked = on.has(Number(c.value)); });
+      }
+      if (fillName && !form.elements.name.value.trim()) form.elements.name.value = cat.name;
+      showFields();
+    };
+    freqSel.addEventListener('change', showFields);
+    if (!item) {
+      form.elements.categoryId.addEventListener('change', () => applyProposal(true));
+      applyProposal(false);
+    }
+    showFields();
     slot.querySelector('input')?.focus();
     slot.scrollIntoView({ block: 'nearest' });
   };

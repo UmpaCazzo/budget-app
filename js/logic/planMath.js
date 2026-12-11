@@ -8,7 +8,12 @@ export const FREQUENCIES = [
   { value: 'semiannual', label: 'Semestrale', step: 6 },
   { value: 'annual', label: 'Annuale', step: 12 },
   { value: 'once', label: 'Una tantum', step: 0 },
+  { value: 'custom', label: 'Mesi a scelta', step: null },
 ];
+
+// Mesi scelti (1–12) di una voce "Mesi a scelta", puliti e in ordine.
+export const customMonths = (item) => [...new Set((item.months || []).map(Number))]
+  .filter((m) => m >= 1 && m <= 12).sort((a, b) => a - b);
 
 export const frequencyLabel = (f) => FREQUENCIES.find((x) => x.value === f)?.label || f;
 
@@ -22,6 +27,7 @@ export function occurrences(item) {
   const freq = FREQUENCIES.find((f) => f.value === item.frequency);
   const start = Math.min(Math.max((item.startMonth || 1) - 1, 0), 11);
   if (!freq) return out;
+  if (freq.value === 'custom') { for (const m of customMonths(item)) out[m - 1] = item.amount; return out; }
   if (freq.step === 0) { out[start] = item.amount; return out; }
   for (let m = start; m < 12; m += freq.step) out[m] = item.amount;
   return out;
@@ -43,7 +49,7 @@ export const sum = (arr) => arr.reduce((s, v) => s + v, 0);
 
 // Peso della voce sul budget, mese per mese (regole decise in B3, uguali per tutti):
 // - mensile: nel mese
-// - ricorrente non mensile (bimestrale … annuale), entrata o uscita: totale dell'anno in 12 quote
+// - ricorrente non mensile (bimestrale … annuale, mesi a scelta), entrata o uscita: totale dell'anno in 12 quote
 // - uscita una tantum: quote dai mesi prima della spesa fino al mese della scadenza compreso
 // - entrata una tantum: nel mese in cui arriva (incerta: non si conta prima)
 export function itemCost(item) {

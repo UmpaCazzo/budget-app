@@ -6,10 +6,11 @@ import { getSetting, setSetting } from '../../db/db.js';
 import {
   getActiveYear, setActiveYear, loadPlan, savePlanSettings, hasPlan, copyPlan,
 } from '../../logic/plan.js';
-import { MONTHS_LONG, sum } from '../../logic/planMath.js';
+import { sum } from '../../logic/planMath.js';
 import { renderFixedSection } from './fixedSection.js';
 import { renderVariableSection } from './variableSection.js';
 import { renderGridSection } from './gridSection.js';
+import { renderSentinel, blockLines } from './sentinelSection.js';
 
 const VIEWS = [
   { value: 'month', label: 'Mesi' },
@@ -39,9 +40,8 @@ function summaryHtml(p) {
   const committedEnd = calc.committed[11];
 
   const alerts = calc.alerts.length
-    ? `<div class="alert"><strong>Attenzione al saldo</strong><ul>${calc.alerts.map((a) =>
-        `<li>A ${MONTHS_LONG[a.month]} il saldo previsto scende a ${formatMoney(a.balance)}: mancano ${formatMoney(-a.balance)}.</li>`).join('')}</ul>
-        <p class="small">Le uscite di quel mese superano i soldi sul conto. Puoi aumentare il saldo di partenza, ridurre le spese o anticipare il risparmio.</p></div>`
+    ? `<div class="alert"><strong>Attenzione al saldo</strong><ul>${blockLines(calc.alerts).map((l) => `<li>${l}</li>`).join('')}</ul>
+        <div id="sentinel"></div></div>`
     : '<p class="small ok">Il saldo previsto copre tutte le uscite dell\'anno.</p>';
 
   return `
@@ -120,6 +120,8 @@ export async function renderPlan(el) {
     });
   });
 
+  const sentinel = el.querySelector('#sentinel');
+  if (sentinel) renderSentinel(sentinel, p, refresh);
   await renderFixedSection(el.querySelector('#fixed'), p, refresh);
   renderVariableSection(el.querySelector('#variable'), p, refresh);
   renderGridSection(el.querySelector('#grid'), p, view);

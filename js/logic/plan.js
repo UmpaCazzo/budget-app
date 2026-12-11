@@ -48,6 +48,7 @@ export async function saveFixedItem(data, category) {
   if (!data.amount) throw new Error('Importo: inserisci un valore');
   const dueDay = Number(data.dueDay) || 1;
   if (dueDay < 1 || dueDay > 31) throw new Error('Giorno di scadenza: da 1 a 31');
+  if (data.frequency === 'custom' && !(data.months || []).length) throw new Error('Mesi delle rate: spunta almeno un mese');
   const abs = Math.abs(data.amount);
   return put('fixedItems', {
     archived: false,
