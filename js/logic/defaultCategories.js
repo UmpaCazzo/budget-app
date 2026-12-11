@@ -18,11 +18,12 @@ export const DEFAULT_CATEGORIES = [
 
 // Proposte per le voci fisse: scelta la categoria, il modulo imposta frequenza (e mese, se indicato).
 // key = chiave futura (schema v2); finché le chiavi non sono nel database si cerca per nome.
-// month: mese della prima scadenza (1–12); months: mesi già spuntati per "Mesi a scelta".
+// month: mese della prima scadenza (1–12); months: mesi già spuntati per "Mesi a scelta";
+// locked: frequenza non modificabile (il mese sì).
 export const PLAN_PROPOSALS = [
-  { key: 'income.salary', name: 'Stipendio', frequency: 'monthly' },
-  { key: 'income.thirteenth', name: 'Tredicesima', frequency: 'annual', month: 12 },
-  { key: 'income.fourteenth', name: 'Quattordicesima', frequency: 'annual', month: 7 },
+  { key: 'income.salary', name: 'Stipendio', frequency: 'monthly', locked: true },
+  { key: 'income.thirteenth', name: 'Tredicesima', frequency: 'annual', month: 12, locked: true },
+  { key: 'income.fourteenth', name: 'Quattordicesima', frequency: 'annual', month: 7, locked: true },
   { key: 'home.housing', name: 'Affitto o mutuo', frequency: 'monthly' },
   { key: 'home.condo', name: 'Condominio', frequency: 'custom', months: [] },
   { key: 'home.electricity', name: 'Luce', frequency: 'bimonthly' },

@@ -134,3 +134,7 @@ test('proposte: per nome finché non ci sono le chiavi, poi per chiave', () => {
   assert.equal(planProposalFor({ name: 'Mia voce' }), null);
   assert.equal(planProposalFor({ key: 'income.fourteenth', name: 'Nome a tema' }).month, 7);
 });
+
+test('proposte: frequenza fissata solo per Stipendio, Tredicesima e Quattordicesima', () => {
+  assert.deepEqual(PLAN_PROPOSALS.filter((p) => p.locked).map((p) => p.name), ['Stipendio', 'Tredicesima', 'Quattordicesima']);
+});
