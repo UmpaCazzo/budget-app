@@ -1,6 +1,6 @@
 // Piano · Entrate e spese fisse: elenco, nuova voce, modifica, archivia/ripristina.
 
-import { esc, formatMoney } from '../components/dom.js';
+import { esc, formatMoney, parseMoney } from '../components/dom.js';
 import { createForm } from '../components/form.js';
 import { createTilePicker } from '../components/tilePicker.js';
 import { categoryLabel } from '../../themes/themes.js';
@@ -10,6 +10,7 @@ import {
   FREQUENCIES, frequencyLabel, MONTHS, MONTHS_LONG, occurrences, itemCost, isSpread, sum, customMonths,
 } from '../../logic/planMath.js';
 import { planProposalFor, categoryEmoji } from '../../logic/defaultCategories.js';
+import { keepOnCategoryChange } from '../../logic/itemDraft.js';
 
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
 
@@ -81,7 +82,8 @@ export async function renderFixedSection(el, p, refresh) {
   const show = (node) => { slot.replaceChildren(node); slot.scrollIntoView({ block: 'start' }); };
 
   // Griglia di scelta della categoria; item presente = cambio categoria di una voce esistente.
-  const openPicker = (kind, item = null) => {
+  // draft = valori già scritti nel modulo ("cambia"), fromId = categoria da cui si arriva.
+  const openPicker = (kind, item = null, draft = null, fromId = null) => {
     const groupsOfKind = tileGroups(kind);
     if (!groupsOfKind.length) {
       slot.innerHTML = '<p class="card error">Nessuna categoria di questo tipo: creane una in Impostazioni → Categorie.</p>';
@@ -92,8 +94,8 @@ export async function renderFixedSection(el, p, refresh) {
       : '';
     const picker = createTilePicker({
       ...KINDS[kind], ...(item ? { title: 'Cambia categoria' } : {}), groups: groupsOfKind, footer,
-      onPick: (categoryId) => openForm(item, categoryId),
-      onCancel: () => (item ? openForm(item, item.categoryId) : close()),
+      onPick: (categoryId) => openForm(item, categoryId, draft, fromId),
+      onCancel: () => (fromId ? openForm(item, fromId, draft, fromId) : close()),
     });
     picker.querySelector('[data-goto-variable]')?.addEventListener('click', (e) => {
       e.preventDefault(); close();
@@ -103,7 +105,7 @@ export async function renderFixedSection(el, p, refresh) {
   };
 
   // Modulo senza Tipo e Categoria: la categoria è scelta dalla griglia ("cambia" per tornarci).
-  const openForm = (item, categoryId) => {
+  const openForm = (item, categoryId, draft = null, fromId = null) => {
     const cat = catById(categoryId);
     const kind = cat?.type === 'income' ? 'income' : 'fixed';
     const fields = [
@@ -120,9 +122,13 @@ export async function renderFixedSection(el, p, refresh) {
       { name: 'accountId', label: 'Conto', type: 'select',
         options: [{ value: '', label: '—' }, ...accounts.map((a) => ({ value: a.id, label: a.name }))] },
     ];
-    const values = item
-      ? { ...item, amount: Math.abs(item.amount), accountId: item.accountId || '' }
-      : { frequency: 'monthly', startMonth: 1, dueDay: 1, accountId: accounts[0]?.id || '' };
+    const kept = draft && keepOnCategoryChange({ draft, oldCategory: catById(fromId), newCategory: cat });
+    const values = {
+      ...(item
+        ? { ...item, amount: Math.abs(item.amount), accountId: item.accountId || '' }
+        : { frequency: 'monthly', startMonth: 1, dueDay: 1, accountId: accounts[0]?.id || '' }),
+      ...(kept || {}),
+    };
     const form = createForm({
       fields, values,
       submitLabel: item ? 'Salva modifiche' : 'Aggiungi voce',
@@ -142,7 +148,17 @@ export async function renderFixedSection(el, p, refresh) {
     head.className = 'form-head';
     head.innerHTML = `<span aria-hidden="true">${esc(categoryEmoji(cat))}</span><span>${esc(cat ? categoryLabel(cat) : 'Categoria mancante')}</span>
       <button type="button" class="link" data-change>cambia</button>`;
-    head.querySelector('[data-change]').addEventListener('click', () => openPicker(kind, item));
+    // "cambia": si porta dietro quanto già scritto, così non si perde nulla.
+    head.querySelector('[data-change]').addEventListener('click', () => {
+      const el2 = form.elements;
+      const now = {
+        name: el2.name.value, amount: parseMoney(el2.amount.value) || 0, estimated: el2.estimated.checked,
+        dueDay: el2.dueDay.value, accountId: el2.accountId.value, frequency: freqSel.value,
+        startMonth: el2.startMonth.value,
+        months: [...form.querySelectorAll('input[name="months"]:checked')].map((c) => Number(c.value)),
+      };
+      openPicker(kind, item, now, categoryId);
+    });
     form.prepend(head);
 
     const field = (n) => form.querySelector(`[data-field="${n}"]`);
@@ -164,7 +180,8 @@ export async function renderFixedSection(el, p, refresh) {
       freqHint.textContent = 'Fissata per questa categoria.';
     }
     const changed = item && item.categoryId !== categoryId;
-    if (prop && (!item || changed)) {
+    const sameAsDraft = draft && fromId === categoryId;
+    if (prop && !sameAsDraft && (!item || changed)) {
       freqSel.value = prop.frequency;
       if (prop.month) form.elements.startMonth.value = String(prop.month);
       if (prop.months) {
@@ -174,7 +191,8 @@ export async function renderFixedSection(el, p, refresh) {
     }
     // nome: quello della categoria per una voce nuova; cambiando categoria si aggiorna se era quello vecchio
     const oldCat = item && catById(item.categoryId);
-    if (cat && (!item || (changed && item.name === oldCat?.name))) form.elements.name.value = cat.name;
+    if (kept) form.elements.name.value = kept.name;
+    else if (cat && (!item || (changed && item.name === oldCat?.name))) form.elements.name.value = cat.name;
     showFields();
 
     show(form);
