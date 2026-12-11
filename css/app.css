@@ -109,6 +109,7 @@ button.primary { background: var(--primary); border-color: var(--primary); color
 .form input, .form select { padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); width: 100%; }
 .form .field { display: grid; gap: 6px; }
 .form .field[hidden] { display: none; }
+#variable { scroll-margin-top: 64px; }
 .proposal { color: var(--text); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
 .months-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 8px; }
 .form .actions { display: flex; gap: 8px; margin-top: 8px; }

@@ -156,7 +156,17 @@ export async function renderFixedSection(el, p, refresh) {
     form.elements.kind.addEventListener('change', () => { fillCategories(); applyProposal(true); });
     catSel.addEventListener('change', () => applyProposal(true));
     fillCategories();
-    applyProposal(false);
+    applyProposal(true);
+    // Le variabili non sono voci fisse: rimando al riquadro dei budget, più in basso.
+    const note = document.createElement('span');
+    note.className = 'muted small';
+    note.innerHTML = 'Le spese variabili (spesa, svago, carburante…) si pianificano nel riquadro '
+      + '<a href="#variable" data-goto-variable>Budget spese variabili</a>, più in basso.';
+    note.querySelector('a').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('variable')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    field('kind').append(note);
     form.elements.kind.focus();
     slot.scrollIntoView({ block: 'nearest' });
   };
