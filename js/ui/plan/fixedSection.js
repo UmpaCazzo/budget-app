@@ -76,10 +76,10 @@ export async function renderFixedSection(el, p, refresh) {
   const openForm = (item) => {
     if (!KINDS.length) { slot.innerHTML = '<p class="card error">Nessuna categoria di tipo Entrata o Fissa: creane una in Impostazioni → Categorie.</p>'; return; }
     const fields = [
-      { name: 'name', label: 'Nome', type: 'text', required: true },
       { name: 'kind', label: 'Tipo', type: 'select', options: KINDS },
       { name: 'categoryId', label: 'Categoria', type: 'select', options: [] },
-      { name: 'amount', label: 'Importo per scadenza (€)', type: 'money', hint: 'Sempre positivo: entrata o spesa dipende dalla categoria.' },
+      { name: 'name', label: 'Nome', type: 'text', required: true },
+      { name: 'amount', label: 'Importo per scadenza (€)', type: 'money' },
       { name: 'estimated', label: 'Importo stimato', type: 'checkbox',
         hint: 'Stima prudente: arrotonda le spese per eccesso e le entrate per difetto.' },
       { name: 'frequency', label: 'Frequenza', type: 'select', options: FREQUENCIES,
@@ -157,7 +157,7 @@ export async function renderFixedSection(el, p, refresh) {
     catSel.addEventListener('change', () => applyProposal(true));
     fillCategories();
     applyProposal(false);
-    slot.querySelector('input')?.focus();
+    form.elements.kind.focus();
     slot.scrollIntoView({ block: 'nearest' });
   };
 
