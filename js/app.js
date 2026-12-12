@@ -3,32 +3,36 @@
 import { openDb } from './db/db.js';
 import { SCREENS, DEFAULT_SCREEN } from './ui/screens.js';
 import { seedDefaultCategories } from './logic/categories.js';
+import { applyMode, watchSystemMode } from './themes/mode.js';
+import { createNavbar, setActive } from './ui/components/navbar.js';
+import { openSheet } from './ui/components/sheet.js';
 
 const titleEl = document.getElementById('screen-title');
 const screenEl = document.getElementById('screen');
-const tabbarEl = document.getElementById('tabbar');
 
-function renderTabbar() {
-  tabbarEl.innerHTML = SCREENS.filter((s) => !s.hidden).map((s) =>
-    `<a href="#/${s.id}" data-id="${s.id}"><span class="icon" aria-hidden="true">${s.icon}</span>${s.label}</a>`
-  ).join('');
-}
+const navbar = createNavbar({
+  screens: SCREENS,
+  onAdd: () => openSheet({
+    title: 'Aggiungi',
+    content: '<p class="muted">Inserimento rapido di spese ed entrate: in arrivo (B5).</p>',
+  }),
+});
 
 async function route() {
   const id = location.hash.replace(/^#\//, '') || DEFAULT_SCREEN;
   const screen = SCREENS.find((s) => s.id === id) || SCREENS.find((s) => s.id === DEFAULT_SCREEN);
   titleEl.textContent = screen.label;
   document.title = `${screen.label} · Budget`;
-  for (const a of tabbarEl.querySelectorAll('a')) {
-    if (a.dataset.id === (screen.parent || screen.id)) a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
-  }
+  setActive(navbar, screen.parent || screen.id);
   screenEl.innerHTML = '';
+  window.scrollTo(0, 0);
   await screen.render(screenEl);
 }
 
 async function start() {
-  renderTabbar();
+  applyMode();
+  watchSystemMode();
+  document.body.append(navbar);
   try {
     await openDb();
     await seedDefaultCategories();

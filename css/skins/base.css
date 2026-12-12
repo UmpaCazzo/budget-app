@@ -1,0 +1,201 @@
+/* Pelle base (B v2), chiara e scura.
+   Livello 1 = tavolozza (--p-*): unici colori scritti a mano.
+   Livello 2 = significato (--c-*): puntano solo alla tavolozza; il resto del CSS usa solo questi.
+   Cambiare un colore ovunque: tavolozza. Cambiare un solo uso: significato.
+   Elenco obbligatorio e coppie di contrasto: js/themes/tokens.js (test: tests/skins.test.js). */
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('../../fonts/nunito.woff') format('woff');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+:root {
+  /* Tavolozza: chiara */
+  --p-white: #FFFFFF;
+  --p-lav-50: #F3F0FA;
+  --p-lav-100: #ECE8F5;
+  --p-lav-150: #E6E1F3;
+  --p-ink-200: #C9C2DD;
+  --p-ink-600: #5E5675;
+  --p-ink-700: #3A2F5C;
+  --p-ink-900: #241B3D;
+  --p-ink-scrim: rgba(36, 27, 61, 0.55);
+  --p-violet-50: #E8E3FB;
+  --p-violet-100: #E6E0FF;
+  --p-violet-150: #DDD6F3;
+  --p-violet-200: #D6CFF0;
+  --p-violet-600: #5B3FD9;
+  --p-violet-700: #4A2FC4;
+  --p-peach-300: #FFB27A;
+  --p-green-50: #DDF5E8;
+  --p-green-700: #11704A;
+  --p-amber-700: #8A5A00;
+  --p-red-700: #B42318;
+  --p-orange-50: #FFE9D6;
+  --p-orange-650: #AD4C0E; /* tela: #B4500F, 4,37:1 sul suo fondo */
+  --p-orange-700: #C2410C;
+  --p-orange-800: #9A3412;
+  --p-blue-50: #DCEEFE;
+  --p-blue-700: #1D5FA8;
+  --p-pink-50: #FCE4F1;
+  --p-pink-700: #A1286A;
+  --p-teal-50: #D9F3F4;
+  --p-teal-700: #0E6B70;
+  --p-brown-50: #F1E7DC;
+  --p-brown-700: #7A4A1E;
+  --p-olive-50: #E9EEC9;
+  --p-olive-700: #4D5A12;
+
+  /* Tavolozza: scura */
+  --p-night-50: #EEF1F6;
+  --p-night-300: #A3ABBD;
+  --p-night-700: #2F3647;
+  --p-night-750: #2A3142;
+  --p-night-800: #252B38;
+  --p-night-850: #232938;
+  --p-night-900: #1A1F2B;
+  --p-night-925: #161A23;
+  --p-night-950: #10131A;
+  --p-black-scrim: rgba(0, 0, 0, 0.6);
+  --p-indigo-200: #CFC8F5;
+  --p-indigo-300: #B9AEFF;
+  --p-indigo-800: #2A2558;
+  --p-indigo-900: #2E2766;
+  --p-gold-400: #F5B544;
+  --p-gold-900: #3A2A14;
+  --p-gold-950: #2A2414;
+  --p-mint-400: #3CCFB4;
+  --p-mint-900: #163A35;
+  --p-coral-100: #FFD9CE;
+  --p-coral-400: #FF7A59;
+  --p-coral-990: #1A0D08;
+  --p-sky-300: #7CC4FF;
+  --p-sky-900: #16304A;
+  --p-rose-300: #FF9AD0;
+  --p-rose-900: #3A1830;
+  --p-cyan-300: #5FD6DC;
+  --p-cyan-900: #123638;
+  --p-sand-300: #E0B48A;
+  --p-sand-900: #33261A;
+  --p-lime-300: #C7DB6A;
+  --p-lime-900: #2A3015;
+
+  /* Forma: carattere e raggi (gli altri mondi ripiegano su questi) */
+  --font: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --r-card: 28px;
+  --r-group: 22px;
+  --r-btn: 16px;
+  --r-icon: 11px;
+  --r-nav: 28px;
+  --r-nav-item: 20px;
+  --r-fab: 26px;
+  --r-chip: 999px;
+
+  /* Significato: chiara */
+  color-scheme: light;
+  --c-bg: var(--p-lav-50);
+  --c-surface: var(--p-white);
+  --c-line: var(--p-lav-100);
+  --c-overlay: var(--p-ink-scrim);
+  --c-text: var(--p-ink-900);
+  --c-muted: var(--p-ink-600);
+  --c-accent: var(--p-violet-600);
+  --c-on-accent: var(--p-white);
+  --c-on-accent-muted: var(--p-violet-100);
+  --c-highlight: var(--p-peach-300);
+  --c-on-highlight: var(--p-ink-900);
+  --c-nav-bg: var(--p-ink-900);
+  --c-nav-text: var(--p-ink-200);
+  --c-nav-active-bg: var(--p-ink-700);
+  --c-nav-active-text: var(--p-white);
+  --c-chip-bg: var(--p-violet-50);
+  --c-chip-text: var(--p-violet-700);
+  --c-xp-track: var(--p-violet-150);
+  --c-xp-fill: var(--p-violet-600);
+  --c-good: var(--p-green-700);
+  --c-mid: var(--p-amber-700);
+  --c-bad: var(--p-red-700);
+  --c-track: var(--p-lav-150);
+  --c-warn-bg: var(--p-orange-700);
+  --c-warn-text: var(--p-white);
+  --c-warn-btn-bg: var(--p-white);
+  --c-warn-btn-text: var(--p-orange-800);
+  --c-ghost: var(--p-violet-200);
+  --c-sel: var(--p-violet-600);
+  --c-on-sel: var(--p-white);
+  --c-focus: var(--p-blue-700);
+  --c-dot-ok: var(--p-white);
+  --c-dot-warn: var(--p-peach-300);
+  --c-cat1-bg: var(--p-green-50);
+  --c-cat1-fg: var(--p-green-700);
+  --c-cat2-bg: var(--p-violet-50);
+  --c-cat2-fg: var(--p-violet-600);
+  --c-cat3-bg: var(--p-blue-50);
+  --c-cat3-fg: var(--p-blue-700);
+  --c-cat4-bg: var(--p-orange-50);
+  --c-cat4-fg: var(--p-orange-650);
+  --c-cat5-bg: var(--p-pink-50);
+  --c-cat5-fg: var(--p-pink-700);
+  --c-cat6-bg: var(--p-teal-50);
+  --c-cat6-fg: var(--p-teal-700);
+  --c-cat7-bg: var(--p-brown-50);
+  --c-cat7-fg: var(--p-brown-700);
+  --c-cat8-bg: var(--p-olive-50);
+  --c-cat8-fg: var(--p-olive-700);
+}
+
+:root[data-mode="dark"] {
+  /* Significato: scura */
+  color-scheme: dark;
+  --c-bg: var(--p-night-950);
+  --c-surface: var(--p-night-900);
+  --c-line: var(--p-night-800);
+  --c-overlay: var(--p-black-scrim);
+  --c-text: var(--p-night-50);
+  --c-muted: var(--p-night-300);
+  --c-accent: var(--p-indigo-900);
+  --c-on-accent: var(--p-white);
+  --c-on-accent-muted: var(--p-indigo-200);
+  --c-highlight: var(--p-gold-400);
+  --c-on-highlight: var(--p-night-950);
+  --c-nav-bg: var(--p-night-925);
+  --c-nav-text: var(--p-night-300);
+  --c-nav-active-bg: var(--p-night-750);
+  --c-nav-active-text: var(--p-white);
+  --c-chip-bg: var(--p-gold-950);
+  --c-chip-text: var(--p-gold-400);
+  --c-xp-track: var(--p-night-850);
+  --c-xp-fill: var(--p-gold-400);
+  --c-good: var(--p-mint-400);
+  --c-mid: var(--p-gold-400);
+  --c-bad: var(--p-coral-400);
+  --c-track: var(--p-night-850);
+  --c-warn-bg: var(--p-coral-400);
+  --c-warn-text: var(--p-coral-990);
+  --c-warn-btn-bg: var(--p-coral-990);
+  --c-warn-btn-text: var(--p-coral-100);
+  --c-ghost: var(--p-night-700);
+  --c-sel: var(--p-gold-400);
+  --c-on-sel: var(--p-night-950);
+  --c-focus: var(--p-sky-300);
+  --c-dot-ok: var(--p-mint-400);
+  --c-dot-warn: var(--p-coral-400);
+  --c-cat1-bg: var(--p-mint-900);
+  --c-cat1-fg: var(--p-mint-400);
+  --c-cat2-bg: var(--p-indigo-800);
+  --c-cat2-fg: var(--p-indigo-300);
+  --c-cat3-bg: var(--p-sky-900);
+  --c-cat3-fg: var(--p-sky-300);
+  --c-cat4-bg: var(--p-gold-900);
+  --c-cat4-fg: var(--p-gold-400);
+  --c-cat5-bg: var(--p-rose-900);
+  --c-cat5-fg: var(--p-rose-300);
+  --c-cat6-bg: var(--p-cyan-900);
+  --c-cat6-fg: var(--p-cyan-300);
+  --c-cat7-bg: var(--p-sand-900);
+  --c-cat7-fg: var(--p-sand-300);
+  --c-cat8-bg: var(--p-lime-900);
+  --c-cat8-fg: var(--p-lime-300);
+}
