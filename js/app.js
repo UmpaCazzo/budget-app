@@ -6,8 +6,8 @@ import { seedDefaultCategories } from './logic/categories.js';
 import { applyMode, watchSystemMode } from './themes/mode.js';
 import { createNavbar, setActive } from './ui/components/navbar.js';
 import { openSheet } from './ui/components/sheet.js';
+import { setPageHead } from './ui/components/pageHead.js';
 
-const titleEl = document.getElementById('screen-title');
 const screenEl = document.getElementById('screen');
 
 const navbar = createNavbar({
@@ -21,7 +21,8 @@ const navbar = createNavbar({
 async function route() {
   const id = location.hash.replace(/^#\//, '') || DEFAULT_SCREEN;
   const screen = SCREENS.find((s) => s.id === id) || SCREENS.find((s) => s.id === DEFAULT_SCREEN);
-  titleEl.textContent = screen.label;
+  const parent = screen.parent && SCREENS.find((s) => s.id === screen.parent);
+  setPageHead({ title: screen.title || screen.label, back: parent ? { id: parent.id, label: parent.label } : null });
   document.title = `${screen.label} · Budget`;
   setActive(navbar, screen.parent || screen.id);
   screenEl.innerHTML = '';

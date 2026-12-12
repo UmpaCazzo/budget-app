@@ -23,6 +23,15 @@ main {
 }
 .page-head { width: 100%; max-width: 900px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 20px) 16px 0; }
 .screen-title { margin: 0; font-size: 28px; font-weight: 800; }
+.page-bar { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: 4px; }
+.page-bar:has(.page-back[hidden]):has(.page-action:empty) { display: none; }
+.page-back { gap: 2px; text-decoration: none; }
+.page-back[hidden] { display: none; }
+.page-back-chev { display: inline-flex; transform: rotate(180deg); }
+.page-action { margin-left: auto; }
+.item .chev { display: inline-flex; }
+.item-amount.bad { color: var(--c-bad); }
+.form .actions > .btn { flex: 1; }
 
 :focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
 button, input, select, textarea { font: inherit; color: inherit; }

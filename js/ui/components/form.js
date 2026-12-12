@@ -36,9 +36,10 @@ function inputHtml(f, value) {
 }
 
 // Restituisce l'elemento form. onSubmit(values) può lanciare un errore da mostrare.
-export function createForm({ fields, values = {}, submitLabel = 'Salva', onSubmit, onCancel }) {
+// className: 'form card' (dentro la pagina) oppure 'form' (nel pannello dal basso).
+export function createForm({ fields, values = {}, submitLabel = 'Salva', onSubmit, onCancel, className = 'form card' }) {
   const form = document.createElement('form');
-  form.className = 'form card';
+  form.className = className;
   form.innerHTML = fields.map((f) => {
     const hint = f.hint ? `<span class="muted small" data-hint>${esc(f.hint)}</span>` : '';
     const body = f.type === 'checkbox'
@@ -46,10 +47,10 @@ export function createForm({ fields, values = {}, submitLabel = 'Salva', onSubmi
       : `<label for="f-${f.name}">${esc(f.label)}</label>${inputHtml(f, values[f.name])}${hint}`;
     return `<div class="field" data-field="${f.name}">${body}</div>`;
   }).join('') + `
-    <p class="error" hidden></p>
+    <p class="field-error error" role="alert" hidden></p>
     <div class="actions">
-      <button type="submit" class="primary">${esc(submitLabel)}</button>
-      ${onCancel ? '<button type="button" data-cancel>Annulla</button>' : ''}
+      <button type="submit" class="btn btn--primary">${esc(submitLabel)}</button>
+      ${onCancel ? '<button type="button" class="btn btn--ghost" data-cancel>Annulla</button>' : ''}
     </div>`;
 
   const errorEl = form.querySelector('.error');
