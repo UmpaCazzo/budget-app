@@ -32,6 +32,9 @@ main {
 .item .chev { display: inline-flex; }
 .item-amount.bad { color: var(--c-bad); }
 .form .actions > .btn { flex: 1; }
+.form .actions { flex-wrap: wrap; }
+.group-foot { justify-content: space-between; flex-wrap: wrap; gap: 0 12px; }
+.item-body + .item-sub { white-space: nowrap; }
 
 :focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
 button, input, select, textarea { font: inherit; color: inherit; }

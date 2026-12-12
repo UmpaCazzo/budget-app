@@ -6,11 +6,14 @@ export function esc(value) {
   ));
 }
 
-const moneyFmt = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
-
-// Centesimi interi → "1.234,56 €"
+// Centesimi interi → importo come sulla tela: punto delle migliaia sempre, centesimi solo se ci sono.
+// 447000 → "4.470 €" · 2990 → "29,90 €" · -18000 → "−180 €" (segno meno tipografico).
 export function formatMoney(cents) {
-  return moneyFmt.format((cents || 0) / 100);
+  const c = Math.round(cents || 0);
+  const abs = Math.abs(c);
+  const euros = String(Math.floor(abs / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const rest = abs % 100;
+  return `${c < 0 ? '−' : ''}${euros}${rest ? `,${String(rest).padStart(2, '0')}` : ''} €`;
 }
 
 // Centesimi → "1234,56" per i campi di input.
