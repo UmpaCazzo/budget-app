@@ -8,6 +8,8 @@ import { MODES, getModeChoice, setModeChoice } from '../themes/mode.js';
 import { renderAccounts } from './accounts/accountsScreen.js';
 import { renderCategories } from './categories/categoriesScreen.js';
 import { renderPlan } from './plan/planScreen.js';
+import { renderDetails } from './plan/detailsScreen.js';
+import { renderIncome, renderFixed, renderVariable } from './plan/planParts.js';
 import { renderPreview } from './more/previewScreen.js';
 
 function placeholder(text) {
@@ -54,6 +56,10 @@ export const SCREENS = [
   { id: 'piano', label: 'Piano', icon: 'plan', nav: true, render: renderPlan },
   { id: 'fondi', label: 'Fondi', icon: 'funds', nav: true, render: placeholder('Fondi e risparmio: in arrivo (B4).') },
   { id: 'altro', label: 'Altro', icon: 'more', nav: true, render: renderMore },
+  { id: 'piano-dettagli', label: "Dettagli dell'anno", parent: 'piano', render: renderDetails },
+  { id: 'piano-entrate', label: 'Entrate', parent: 'piano', render: renderIncome },
+  { id: 'piano-fisse', label: 'Spese fisse', parent: 'piano', render: renderFixed },
+  { id: 'piano-variabili', label: 'Spese variabili', parent: 'piano', render: renderVariable },
   { id: 'movimenti', label: 'Movimenti', parent: 'altro', render: placeholder('Elenco movimenti: in arrivo.') },
   { id: 'analisi', label: 'Analisi', parent: 'altro', render: placeholder('Previsto vs reale: in arrivo.') },
   { id: 'import', label: 'Import', parent: 'altro', render: placeholder('Import estratto conto: in arrivo.') },

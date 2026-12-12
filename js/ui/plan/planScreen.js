@@ -1,128 +1,99 @@
-// Schermata Piano: anno, vista (mesi / trimestri / anno), riepilogo con la scala fino al
-// libero mensile e la sentinella del saldo, poi voci fisse, budget variabili e griglia.
+// Schermata Piano (tela U1c): anno, riquadro "Ogni mese ti restano" con barra delle quote e tappe
+// dei mesi, link ai Dettagli dell'anno, avviso con Sistema (o "Copia il piano" se l'anno è vuoto),
+// quattro riquadri verso Entrate, Spese fisse, Risparmio e Spese variabili.
 
-import { esc, formatMoney, centsToInput, parseMoney } from '../components/dom.js';
-import { getSetting, setSetting } from '../../db/db.js';
-import {
-  getActiveYear, setActiveYear, loadPlan, savePlanSettings, hasPlan, copyPlan,
-} from '../../logic/plan.js';
+import { esc, formatMoney } from '../components/dom.js';
+import { ICONS } from '../components/icons.js';
+import { setPageActionEl } from '../components/pageHead.js';
+import { getActiveYear, setActiveYear, loadPlan, hasPlan, copyPlan } from '../../logic/plan.js';
+import { planOverview, warnTitle, perMonth } from '../../logic/planOverview.js';
 import { sum } from '../../logic/planMath.js';
-import { renderFixedSection } from './fixedSection.js';
-import { renderVariableSection } from './variableSection.js';
-import { renderGridSection } from './gridSection.js';
-import { renderSentinel, blockLines } from './sentinelSection.js';
+import { openSistema } from './sentinelSection.js';
 
-const VIEWS = [
-  { value: 'month', label: 'Mesi' },
-  { value: 'quarter', label: 'Trimestri' },
-  { value: 'year', label: 'Anno' },
-];
+const MONTH_INI = 'GFMAMGLASOND'.split('');
+const count = (n, one, many, none) => (n ? `${n} ${n === 1 ? one : many}` : none);
 
-const seg = (name, options, current) => `
-  <div class="seg" role="group">
-    ${options.map((o) => `<button type="button" data-${name}="${o.value}"${o.value === current ? ' aria-pressed="true"' : ''}>${esc(o.label)}</button>`).join('')}
-  </div>`;
+function yearControl(year, onChange) {
+  const box = document.createElement('div');
+  box.className = 'year-switch';
+  box.innerHTML = `
+    <button type="button" class="icon-btn" data-step="-1" aria-label="Anno precedente"><span class="flip">${ICONS.chevron}</span></button>
+    <strong aria-live="polite">${year}</strong>
+    <button type="button" class="icon-btn" data-step="1" aria-label="Anno successivo">${ICONS.chevron}</button>`;
+  box.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => onChange(year + Number(b.dataset.step))));
+  return box;
+}
 
-// Riga della scala: etichetta, valore al mese (media), valore dell'anno.
-const step = (label, yearValue, { op = '', cls = '', strong = false } = {}) => {
-  const month = Math.round(yearValue / 12);
-  const v = (x) => `<td class="amount ${cls}">${strong ? `<strong>${formatMoney(x)}</strong>` : formatMoney(x)}</td>`;
-  return `<tr class="${strong ? 'total' : ''}"><th scope="row"><span class="op">${op}</span>${label}</th>${v(month)}${v(yearValue)}</tr>`;
-};
-
-function summaryHtml(p) {
-  const { calc } = p;
-  const income = sum(calc.totals.income);
-  const fixed = -sum(calc.totals.fixed);
-  const variable = -sum(calc.totals.variable);
-  const net = sum(calc.net);
-  const free = sum(calc.free);
-  const committedEnd = calc.committed[11];
-
-  const alerts = calc.alerts.length
-    ? `<div class="alert"><strong>Attenzione al saldo</strong><ul>${blockLines(calc.alerts).map((l) => `<li>${l}</li>`).join('')}</ul>
-        <div id="sentinel"></div></div>`
-    : '<p class="small ok">Il saldo previsto copre tutte le uscite dell\'anno.</p>';
-
+function heroHtml(o, full, year) {
+  const months = MONTH_INI.map((l, m) => `<span${o.months[m] ? ' class="warn"' : ''}>${l}</span>`).join('');
+  const red = o.months.filter(Boolean).length;
+  const legend = [['fixed', 'Fisse'], ['savings', 'Risparmio'], ['variable', 'Variabili'], ['free', 'Libero']];
   return `
-    <div class="card">
-      <h2>Riepilogo ${p.year}</h2>
-      <table class="ladder">
-        <thead><tr><th></th><th scope="col">al mese</th><th scope="col">anno</th></tr></thead>
-        <tbody>
-          ${step('Entrate', income)}
-          ${step('Spese fisse', fixed, { op: '−' })}
-          ${step('Netto dopo le fisse', net, { op: '=', cls: net < 0 ? 'bad' : '' })}
-          ${step('Budget variabili', variable, { op: '−' })}
-          ${step('Libero mensile', free, { op: '=', cls: free < 0 ? 'bad' : 'ok', strong: true })}
-        </tbody>
-      </table>
-      <p class="muted small">Il libero è il traguardo: quello che resta dopo tutte le uscite previste. Le spese non mensili contano in quote, tredicesima e quattordicesima anche.</p>
-      <dl class="kv">
-        <dt>Saldo dei conti al 1° gennaio</dt>
-        <dd><span class="amount">${formatMoney(p.startBalance)}</span>
-          <button data-edit-start class="small">Modifica</button>
-          ${p.settings.startBalance != null ? '<span class="tag">a mano</span>' : '<span class="tag">dai conti</span>'}</dd>
-        <dt>Saldo previsto al 31 dicembre</dt><dd class="amount">${formatMoney(calc.balance[11])}</dd>
-        <dt>di cui impegnato per le quote</dt><dd class="amount">${formatMoney(committedEnd)}</dd>
-      </dl>
-      <div id="start-slot"></div>
-      <p class="muted small">Impegnato: soldi del saldo già destinati a spese non mensili ancora da pagare. Non sono da spendere.</p>
-      ${alerts}
+    <div class="hero">
+      <span class="hero-label">Ogni mese ti restano</span>
+      <span class="hero-value${o.freeMonth < 0 ? ' hero-value--bad' : ''}">${formatMoney(o.freeMonth)}</span>
+      <span class="hero-sub">${full
+        ? `${formatMoney(o.freeYear)} nell'anno · al 31/12: ${formatMoney(o.balanceEnd)}`
+        : `Il piano del ${year} non ha ancora voci.`}</span>
+      ${full ? `
+        <span class="quota-bar" aria-hidden="true">${legend.map(([k]) => `<span class="q-${k}" style="width:${o.bar[k]}%"></span>`).join('')}</span>
+        <span class="quota-legend">${legend.map(([k, l]) => `<span><i class="q-${k}"></i>${l}</span>`).join('')}</span>
+        <span class="months" aria-label="${red ? `Tappe dei mesi: ${red} sotto zero` : 'Tappe dei mesi: tutti in positivo'}">${months}</span>` : ''}
     </div>`;
+}
+
+function tilesHtml(p, o, full) {
+  const isIncome = (i) => p.categories.find((c) => c.id === i.categoryId)?.type === 'income';
+  const incomes = p.items.filter(isIncome).length;
+  const fixed = p.items.length - incomes;
+  const budgets = p.budgets.filter((b) => sum(b.months) > 0).length;
+  const v = (cents) => (full ? formatMoney(perMonth(cents)) : '–');
+  const tiles = [
+    ['piano-entrate', 'income', 'cat1', 'Entrate', v(o.income), count(incomes, 'voce', 'voci', 'nessuna voce')],
+    ['piano-fisse', 'fixed', 'cat2', 'Spese fisse', v(o.fixed), count(fixed, 'voce', 'voci', 'nessuna voce')],
+    ['fondi', 'savings', 'cat3', 'Risparmio', full ? formatMoney(o.savings) : '–', 'nessun fondo'],
+    ['piano-variabili', 'cart', 'cat4', 'Spese variabili', v(o.variable), count(budgets, 'budget', 'budget', 'nessun budget')],
+  ];
+  return `<nav class="plan-tiles" aria-label="Parti del piano">${tiles.map(([id, icon, cat, label, value, sub]) => `
+    <a class="plan-tile" href="#/${id}">
+      <span class="item-icon ${cat}">${ICONS[icon]}</span>
+      <span class="plan-tile-body"><span class="plan-tile-label">${esc(label)}</span>
+        <span class="plan-tile-value">${esc(value)}</span><span class="plan-tile-sub">${esc(sub)}</span></span>
+    </a>`).join('')}</nav>`;
 }
 
 export async function renderPlan(el) {
   const year = await getActiveYear();
-  const view = await getSetting('planView', 'month');
   const p = await loadPlan(year);
-  const canCopy = !(await hasPlan(year)) && (await hasPlan(year - 1));
+  const full = await hasPlan(year);
+  const canCopy = !full && (await hasPlan(year - 1));
+  const o = planOverview(p.calc);
+  const warn = full && warnTitle(p.calc.alerts);
 
-  el.innerHTML = `
-    <div class="card plan-head">
-      <div class="row">
-        <button data-year="-1" aria-label="Anno precedente">‹</button>
-        <strong class="year">${year}</strong>
-        <button data-year="1" aria-label="Anno successivo">›</button>
-        <span class="grow"></span>
-      </div>
-      <div class="row"><span class="muted small">Vista</span>${seg('view', VIEWS, view)}</div>
-      ${canCopy ? `<p><button class="primary" data-copy>Copia il piano dal ${year - 1}</button></p>` : ''}
+  const refresh = async () => { const y = window.scrollY; el.innerHTML = ''; await renderPlan(el); window.scrollTo(0, y); };
+  setPageActionEl(yearControl(year, async (y) => { await setActiveYear(y); el.innerHTML = ''; await renderPlan(el); }));
+
+  el.insertAdjacentHTML('beforeend', `
+    <div class="plan-hero">
+      ${heroHtml(o, full, year)}
+      ${full ? `<a class="btn btn--text plan-more" href="#/piano-dettagli">Dettagli dell'anno${ICONS.chevron}</a>` : ''}
     </div>
-    ${summaryHtml(p)}
-    <section id="fixed"></section>
-    <section id="variable"></section>
-    <section id="grid"></section>`;
+    ${warn ? `
+      <div class="plan-warn">
+        ${ICONS.warn}
+        <span class="plan-warn-text"><strong>${esc(warn.label)}: ${formatMoney(warn.worst)}</strong>Ti propongo come rimediare.</span>
+        <button type="button" class="btn" data-fix>Sistema</button>
+      </div>` : ''}
+    ${canCopy ? `
+      <div class="panel panel--pad">
+        <div class="plan-empty">
+          <span class="item-icon cat2">${ICONS.copy}</span>
+          <span><strong>L'anno è vuoto</strong><span class="muted">Parti dal ${year - 1}: entrate, spese fisse e budget variabili, da ritoccare dopo.</span></span>
+        </div>
+        <button type="button" class="btn btn--primary btn--block" data-copy>Copia il piano dal ${year - 1}</button>
+      </div>` : ''}
+    ${tilesHtml(p, o, full)}`);
 
-  // Ridisegna mantenendo la posizione di scorrimento.
-  const refresh = async () => { const y = window.scrollY; await renderPlan(el); window.scrollTo(0, y); };
-  const on = (sel, fn) => el.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => fn(b)));
-  on('[data-year]', async (b) => { await setActiveYear(year + Number(b.dataset.year)); await refresh(); });
-  on('[data-view]', async (b) => { await setSetting('planView', b.dataset.view); await refresh(); });
-  on('[data-copy]', async () => { await copyPlan(year - 1, year); await refresh(); });
-  on('[data-edit-start]', () => {
-    const slot = el.querySelector('#start-slot');
-    slot.innerHTML = `
-      <form class="row">
-        <input name="v" inputmode="decimal" value="${esc(centsToInput(p.startBalance))}" aria-label="Saldo al 1° gennaio">
-        <button class="primary">Salva</button>
-        <button type="button" data-auto>Calcola dai conti (${formatMoney(p.computedStart)})</button>
-      </form><p class="error" hidden></p>`;
-    const form = slot.querySelector('form');
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const cents = parseMoney(form.elements.v.value);
-      if (cents === null) { slot.querySelector('.error').textContent = 'Importo non valido'; slot.querySelector('.error').hidden = false; return; }
-      await savePlanSettings(year, { ...p.settings, startBalance: cents }); await refresh();
-    });
-    slot.querySelector('[data-auto]').addEventListener('click', async () => {
-      await savePlanSettings(year, { ...p.settings, startBalance: null }); await refresh();
-    });
-  });
-
-  const sentinel = el.querySelector('#sentinel');
-  if (sentinel) renderSentinel(sentinel, p, refresh);
-  await renderFixedSection(el.querySelector('#fixed'), p, refresh);
-  renderVariableSection(el.querySelector('#variable'), p, refresh);
-  renderGridSection(el.querySelector('#grid'), p, view);
+  el.querySelector('[data-copy]')?.addEventListener('click', async () => { await copyPlan(year - 1, year); await refresh(); });
+  el.querySelector('[data-fix]')?.addEventListener('click', () => openSistema(p, refresh));
 }

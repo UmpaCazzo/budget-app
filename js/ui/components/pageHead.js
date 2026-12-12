@@ -29,3 +29,13 @@ export function setPageAction({ label, onClick }) {
   actionEl().replaceChildren(btn);
   return btn;
 }
+
+// Titolo diverso da quello della barra (es. "Dettagli del 2027").
+export function setPageTitle(title) {
+  document.getElementById('screen-title').textContent = title;
+}
+
+// Controllo libero al posto del tasto d'azione (es. "‹ 2027 ›" nel Piano).
+export function setPageActionEl(node) {
+  actionEl().replaceChildren(node);
+}

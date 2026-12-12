@@ -1,8 +1,10 @@
-// Piano · Entrate e spese fisse: elenco, nuova voce, modifica, archivia/ripristina.
+// Piano · Entrate oppure Spese fisse (schermate figlie del Piano): elenco, nuova voce, modifica,
+// archivia/ripristina. kind: 'income' | 'fixed'. Aspetto della tela (SpeseFisse, ModuloVoce) in U1d.
 
 import { esc, formatMoney, parseMoney } from '../components/dom.js';
 import { createForm } from '../components/form.js';
 import { createTilePicker } from '../components/tilePicker.js';
+import { setPageAction } from '../components/pageHead.js';
 import { categoryLabel } from '../../themes/themes.js';
 import { listAccounts } from '../../logic/accounts.js';
 import { listFixedItems, saveFixedItem, setFixedItemArchived } from '../../logic/plan.js';
@@ -14,11 +16,12 @@ import { keepOnCategoryChange } from '../../logic/itemDraft.js';
 
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
 
-export async function renderFixedSection(el, p, refresh) {
+export async function renderFixedSection(el, p, refresh, kind) {
   const { year, categories } = p;
   const catById = (id) => categories.find((c) => c.id === id);
   const accounts = await listAccounts();
-  const archived = (await listFixedItems(year, { includeArchived: true })).filter((i) => i.archived);
+  const isKind = (i) => (catById(i.categoryId)?.type === 'income') === (kind === 'income');
+  const archived = (await listFixedItems(year, { includeArchived: true })).filter((i) => i.archived && isKind(i));
 
   // Categorie utilizzabili: entrate e fisse, non archiviate, solo quelle dentro un gruppo.
   const groups = categories.filter((c) => !c.parentId && !c.archived).sort(byOrder);
@@ -62,19 +65,15 @@ export async function renderFixedSection(el, p, refresh) {
       </li>`;
   };
 
-  const incomes = p.items.filter((i) => catById(i.categoryId)?.type === 'income');
-  const expenses = p.items.filter((i) => catById(i.categoryId)?.type !== 'income');
-  const list = (rows, empty) => (rows.length ? `<ul class="list">${rows.map(itemRow).join('')}</ul>` : `<p class="muted small">${empty}</p>`);
-
+  const rows = p.items.filter(isKind);
+  const empty = kind === 'income' ? 'Nessuna entrata: aggiungi stipendio, tredicesima…' : 'Nessuna spesa fissa: aggiungi affitto, bollette, assicurazioni…';
   el.innerHTML = `
     <div id="fixed-form"></div>
     <div class="card">
-      <h2>Entrate e spese fisse</h2>
-      <div class="row"><button class="primary grow" data-new="income">${KINDS.income.button}</button><button class="primary grow" data-new="fixed">${KINDS.fixed.button}</button></div>
-      <h3>Entrate</h3>${list(incomes, 'Nessuna entrata: aggiungi stipendio, tredicesima…')}
-      <h3>Spese fisse</h3>${list(expenses, 'Nessuna spesa fissa: aggiungi affitto, bollette, assicurazioni…')}
+      ${rows.length ? `<ul class="list">${rows.map(itemRow).join('')}</ul>` : `<p class="muted small">${empty}</p>`}
       ${archived.length ? `<details><summary>Archiviate (${archived.length})</summary><ul class="list">${archived.map(itemRow).join('')}</ul></details>` : ''}
     </div>`;
+  setPageAction({ label: KINDS[kind].button, onClick: () => openPicker(kind) });
 
   const slot = el.querySelector('#fixed-form');
   const all = [...p.items, ...archived];
@@ -90,16 +89,12 @@ export async function renderFixedSection(el, p, refresh) {
       return;
     }
     const footer = kind === 'fixed'
-      ? '<p class="small muted picker-foot">Spese variabili (spesa, svago, carburante…)? <a href="#variable" data-goto-variable>Budget spese variabili</a></p>'
+      ? '<p class="small muted picker-foot">Spese variabili (spesa, svago, carburante…)? <a href="#/piano-variabili">Budget spese variabili</a></p>'
       : '';
     const picker = createTilePicker({
       ...KINDS[kind], ...(item ? { title: 'Cambia categoria' } : {}), groups: groupsOfKind, footer,
       onPick: (categoryId) => openForm(item, categoryId, draft, fromId),
       onCancel: () => (fromId ? openForm(item, fromId, draft, fromId) : close()),
-    });
-    picker.querySelector('[data-goto-variable]')?.addEventListener('click', (e) => {
-      e.preventDefault(); close();
-      document.getElementById('variable')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     show(picker);
   };
@@ -201,7 +196,6 @@ export async function renderFixedSection(el, p, refresh) {
 
   const byId = (id) => all.find((i) => i.id === id);
   const on = (sel, fn) => el.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => fn(b)));
-  on('[data-new]', (b) => openPicker(b.dataset.new));
   on('[data-edit]', (b) => { const i = byId(b.dataset.edit); openForm(i, i.categoryId); });
   on('[data-archive]', async (b) => { await setFixedItemArchived(byId(b.dataset.archive), true); await refresh(); });
   on('[data-restore]', async (b) => { await setFixedItemArchived(byId(b.dataset.restore), false); await refresh(); });

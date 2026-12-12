@@ -1,7 +1,7 @@
 // Service worker: tiene in cache i file dell'app per usarla offline.
 // A ogni rilascio aumentare CACHE_VERSION e aggiornare APP_FILES.
 
-const CACHE_VERSION = 'v12';
+const CACHE_VERSION = 'v13';
 const CACHE_NAME = `budget-${CACHE_VERSION}`;
 
 const APP_FILES = [
@@ -39,7 +39,9 @@ const APP_FILES = [
   'js/ui/plan/planScreen.js',
   'js/ui/plan/fixedSection.js',
   'js/ui/plan/variableSection.js',
-  'js/ui/plan/gridSection.js',
+  'js/ui/plan/detailsScreen.js',
+  'js/ui/plan/planParts.js',
+  'js/logic/planOverview.js',
   'js/ui/plan/sentinelSection.js',
   'js/logic/sentinel.js',
   'js/logic/itemDraft.js',
