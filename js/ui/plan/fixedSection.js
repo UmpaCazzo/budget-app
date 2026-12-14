@@ -1,202 +1,82 @@
-// Piano · Entrate oppure Spese fisse (schermate figlie del Piano): elenco, nuova voce, modifica,
-// archivia/ripristina. kind: 'income' | 'fixed'. Aspetto della tela (SpeseFisse, ModuloVoce) in U1d.
+// Piano · Entrate oppure Spese fisse (tela U1d, SpeseFisse): riquadro del totale, gruppi apribili per
+// gruppo di categoria, righe con quota al mese; tocco sulla riga = modulo a passi. kind: 'income' | 'fixed'.
 
-import { esc, formatMoney, parseMoney } from '../components/dom.js';
-import { createForm } from '../components/form.js';
-import { createTilePicker } from '../components/tilePicker.js';
+import { esc, formatMoney } from '../components/dom.js';
+import { ICONS } from '../components/icons.js';
 import { setPageAction } from '../components/pageHead.js';
+import { groupHtml } from '../components/controls.js';
 import { categoryLabel } from '../../themes/themes.js';
 import { listAccounts } from '../../logic/accounts.js';
-import { listFixedItems, saveFixedItem, setFixedItemArchived } from '../../logic/plan.js';
-import {
-  FREQUENCIES, frequencyLabel, MONTHS, MONTHS_LONG, occurrences, itemCost, isSpread, sum, customMonths,
-} from '../../logic/planMath.js';
-import { planProposalFor, categoryEmoji } from '../../logic/defaultCategories.js';
-import { keepOnCategoryChange } from '../../logic/itemDraft.js';
+import { listFixedItems } from '../../logic/plan.js';
+import { itemReal, itemQuota, listTotals } from '../../logic/itemText.js';
+import { openItemWizard } from './itemWizard.js';
 
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
+// Gruppi aperti, mantenuti tra un ridisegno e l'altro (per Entrate e Spese fisse).
+const openGroups = { income: new Set(), fixed: new Set() };
+const TEXT = {
+  income: { button: '+ Entrata', icon: 'income', cat: 'cat1', empty: 'Nessuna entrata: aggiungi stipendio, tredicesima…', add: 'Aggiungi la prima entrata' },
+  fixed: { button: '+ Spesa fissa', icon: 'fixed', cat: 'cat2', empty: 'Nessuna spesa fissa: aggiungi affitto, bollette, assicurazioni…', add: 'Aggiungi la prima spesa' },
+};
+const count = (n) => `${n} ${n === 1 ? 'voce' : 'voci'}`;
 
 export async function renderFixedSection(el, p, refresh, kind) {
   const { year, categories } = p;
+  const T = TEXT[kind];
   const catById = (id) => categories.find((c) => c.id === id);
   const accounts = await listAccounts();
   const isKind = (i) => (catById(i.categoryId)?.type === 'income') === (kind === 'income');
+  const items = p.items.filter(isKind);
   const archived = (await listFixedItems(year, { includeArchived: true })).filter((i) => i.archived && isKind(i));
+  const all = [...items, ...archived];
 
-  // Categorie utilizzabili: entrate e fisse, non archiviate, solo quelle dentro un gruppo.
-  const groups = categories.filter((c) => !c.parentId && !c.archived).sort(byOrder);
-  // Riquadri per tipo, divisi per gruppo (il gruppo orienta nella griglia; nel modulo solo il nome).
-  const tileGroups = (type) => groups.map((g) => ({
-    title: categoryLabel(g),
-    tiles: categories.filter((c) => c.parentId === g.id && !c.archived && c.type === type).sort(byOrder)
-      .map((c) => ({ value: c.id, label: categoryLabel(c), emoji: categoryEmoji(c) })),
-  })).filter((g) => g.tiles.length);
-  const KINDS = {
-    income: { title: 'Nuova entrata', hint: 'Scegli il tipo di entrata', button: '+ Entrata' },
-    fixed: { title: 'Nuova spesa fissa', hint: 'Scegli la spesa', button: '+ Spesa fissa' },
-  };
+  // Gruppi nell'ordine delle categorie; voci senza gruppo in fondo.
+  const groups = categories.filter((c) => !c.parentId).sort(byOrder)
+    .map((g) => ({ id: g.id, title: categoryLabel(g), items: items.filter((i) => catById(i.categoryId)?.parentId === g.id) }))
+    .filter((g) => g.items.length);
+  const loose = items.filter((i) => !groups.some((g) => g.items.includes(i)));
+  if (loose.length) groups.push({ id: 'none', title: 'Senza gruppo', items: loose });
+  const open = openGroups[kind];
+  if (groups[0] && !groups.some((g) => open.has(g.id))) open.add(groups[0].id);
 
-  const itemRow = (i) => {
-    const cat = catById(i.categoryId);
-    const yearTotal = sum(occurrences(i));
-    const cost = itemCost(i);
-    const quota = Math.max(...cost.map(Math.abs));
-    const last = cost.reduce((k, v, m) => (v ? m : k), 0);
-    const quotaText = i.frequency === 'once'
-      ? `quota ${formatMoney(quota)}/mese fino a ${MONTHS_LONG[last]}`
-      : `quota ${formatMoney(quota)}/mese`;
-    const when = i.frequency === 'once'
-      ? `${i.dueDay} ${MONTHS_LONG[i.startMonth - 1]}`
-      : i.frequency === 'custom'
-        ? `il ${i.dueDay} di ${customMonths(i).map((m) => MONTHS[m - 1].toLowerCase()).join(', ')}`
-        : `dal ${i.dueDay} ${MONTHS_LONG[i.startMonth - 1]}`;
+  const row = (i) => {
+    const q = itemQuota(i);
     return `
-      <li class="row">
-        <div class="grow">
-          <strong>${esc(i.name)}</strong>${i.estimated ? ' <span class="tag">stimato</span>' : ''}
-          <div class="muted small">${esc(cat ? categoryLabel(cat) : 'Categoria mancante')} · ${esc(frequencyLabel(i.frequency))} ${esc(when)}
-            ${isSpread(i) ? ` · <span class="tag">${quotaText}</span>` : ''}</div>
-        </div>
-        <div class="amount right">${formatMoney(i.amount)}
-          <div class="muted small">anno ${formatMoney(yearTotal)}</div></div>
-        ${i.archived
-          ? `<button data-restore="${i.id}">Ripristina</button>`
-          : `<button data-edit="${i.id}">Modifica</button><button data-archive="${i.id}">Archivia</button>`}
-      </li>`;
+      <button type="button" class="item item--tall" data-id="${i.id}">
+        <span class="item-body"><span class="item-title">${esc(i.name)}</span><span class="item-sub">${esc(itemReal(i))}</span></span>
+        <span class="item-right"><span class="item-amount">${formatMoney(q.amount)}</span><span class="item-note">${esc(q.note)}</span></span>
+      </button>`;
   };
+  const panel = (id, title, list, amount) => `<div class="panel" data-group="${id}">${groupHtml({ title, amount, open: open.has(id), body: '' })}</div>`;
 
-  const rows = p.items.filter(isKind);
-  const empty = kind === 'income' ? 'Nessuna entrata: aggiungi stipendio, tredicesima…' : 'Nessuna spesa fissa: aggiungi affitto, bollette, assicurazioni…';
+  const t = listTotals(items);
   el.innerHTML = `
-    <div id="fixed-form"></div>
-    <div class="card">
-      ${rows.length ? `<ul class="list">${rows.map(itemRow).join('')}</ul>` : `<p class="muted small">${empty}</p>`}
-      ${archived.length ? `<details><summary>Archiviate (${archived.length})</summary><ul class="list">${archived.map(itemRow).join('')}</ul></details>` : ''}
-    </div>`;
-  setPageAction({ label: KINDS[kind].button, onClick: () => openPicker(kind) });
+    <div class="panel panel--pad sum-box">
+      <span class="item-icon ${T.cat}" aria-hidden="true">${ICONS[T.icon]}</span>
+      <span class="sum-box-body"><span class="sum-box-value">${formatMoney(t.perMonth)} al mese</span>
+        <span class="item-sub">${formatMoney(t.year)} l'anno · ${count(t.count)}</span></span>
+    </div>
+    ${items.length ? groups.map((g) => panel(g.id, g.title, g.items,
+      `${formatMoney(listTotals(g.items).perMonth)}/mese · ${count(g.items.length)}`)).join('') : `
+      <div class="panel panel--pad"><p class="muted">${esc(T.empty)}</p>
+        <button type="button" class="btn btn--primary btn--block" data-add>${esc(T.add)}</button></div>`}
+    ${archived.length ? panel('archived', `Archiviate (${archived.length})`, archived, '') : ''}`;
 
-  const slot = el.querySelector('#fixed-form');
-  const all = [...p.items, ...archived];
-  const close = () => slot.replaceChildren();
-  const show = (node) => { slot.replaceChildren(node); slot.scrollIntoView({ block: 'start' }); };
+  // Righe dentro i gruppi (groupHtml mette solo la testata e il corpo vuoto).
+  const fill = (id, list) => { el.querySelector(`[data-group="${id}"] .group-body`).innerHTML = list.map(row).join(''); };
+  groups.forEach((g) => fill(g.id, g.items));
+  if (archived.length) fill('archived', archived);
 
-  // Griglia di scelta della categoria; item presente = cambio categoria di una voce esistente.
-  // draft = valori già scritti nel modulo ("cambia"), fromId = categoria da cui si arriva.
-  const openPicker = (kind, item = null, draft = null, fromId = null) => {
-    const groupsOfKind = tileGroups(kind);
-    if (!groupsOfKind.length) {
-      slot.innerHTML = '<p class="card error">Nessuna categoria di questo tipo: creane una in Impostazioni → Categorie.</p>';
-      return;
-    }
-    const footer = kind === 'fixed'
-      ? '<p class="small muted picker-foot">Spese variabili (spesa, svago, carburante…)? <a href="#/piano-variabili">Budget spese variabili</a></p>'
-      : '';
-    const picker = createTilePicker({
-      ...KINDS[kind], ...(item ? { title: 'Cambia categoria' } : {}), groups: groupsOfKind, footer,
-      onPick: (categoryId) => openForm(item, categoryId, draft, fromId),
-      onCancel: () => (fromId ? openForm(item, fromId, draft, fromId) : close()),
-    });
-    show(picker);
-  };
+  el.querySelectorAll('.group-head').forEach((head) => head.addEventListener('click', () => {
+    const id = head.closest('[data-group]').dataset.group;
+    const now = head.getAttribute('aria-expanded') !== 'true';
+    head.setAttribute('aria-expanded', String(now));
+    head.nextElementSibling.hidden = !now;
+    if (now) open.add(id); else open.delete(id);
+  }));
 
-  // Modulo senza Tipo e Categoria: la categoria è scelta dalla griglia ("cambia" per tornarci).
-  const openForm = (item, categoryId, draft = null, fromId = null) => {
-    const cat = catById(categoryId);
-    const kind = cat?.type === 'income' ? 'income' : 'fixed';
-    const fields = [
-      { name: 'name', label: 'Nome', type: 'text', required: true },
-      { name: 'amount', label: 'Importo per scadenza (€)', type: 'money' },
-      { name: 'estimated', label: 'Importo stimato', type: 'checkbox',
-        hint: 'Stima prudente: arrotonda le spese per eccesso e le entrate per difetto.' },
-      { name: 'frequency', label: 'Frequenza', type: 'select', options: FREQUENCIES,
-        hint: 'Le voci non mensili pesano sul budget in quote: su 12 mesi se si ripetono; le spese una tantum sui mesi fino alla scadenza.' },
-      { name: 'months', label: 'Mesi delle rate', type: 'months', hint: 'Spunta da 1 a 12 mesi.' },
-      { name: 'startMonth', label: 'Mese della prima scadenza dell\'anno', type: 'select',
-        options: MONTHS_LONG.map((m, k) => ({ value: k + 1, label: m })) },
-      { name: 'dueDay', label: 'Giorno di scadenza', type: 'number', min: 1, max: 31 },
-      { name: 'accountId', label: 'Conto', type: 'select',
-        options: [{ value: '', label: '—' }, ...accounts.map((a) => ({ value: a.id, label: a.name }))] },
-    ];
-    const kept = draft && keepOnCategoryChange({ draft, oldCategory: catById(fromId), newCategory: cat });
-    const values = {
-      ...(item
-        ? { ...item, amount: Math.abs(item.amount), accountId: item.accountId || '' }
-        : { frequency: 'monthly', startMonth: 1, dueDay: 1, accountId: accounts[0]?.id || '' }),
-      ...(kept || {}),
-    };
-    const form = createForm({
-      fields, values,
-      submitLabel: item ? 'Salva modifiche' : 'Aggiungi voce',
-      onSubmit: async (v) => {
-        if (v.frequency === 'custom') {
-          if (!v.months.length) throw new Error('Mesi delle rate: spunta almeno un mese');
-          v.startMonth = Math.min(...v.months);
-        } else v.months = undefined;
-        await saveFixedItem({ ...(item || {}), ...v, categoryId, year }, cat);
-        await refresh();
-      },
-      onCancel: close,
-    });
-
-    // Testata: emoji e nome della categoria, "cambia" torna alla griglia.
-    const head = document.createElement('div');
-    head.className = 'form-head';
-    head.innerHTML = `<span aria-hidden="true">${esc(categoryEmoji(cat))}</span><span>${esc(cat ? categoryLabel(cat) : 'Categoria mancante')}</span>
-      <button type="button" class="link" data-change>cambia</button>`;
-    // "cambia": si porta dietro quanto già scritto, così non si perde nulla.
-    head.querySelector('[data-change]').addEventListener('click', () => {
-      const el2 = form.elements;
-      const now = {
-        name: el2.name.value, amount: parseMoney(el2.amount.value) || 0, estimated: el2.estimated.checked,
-        dueDay: el2.dueDay.value, accountId: el2.accountId.value, frequency: freqSel.value,
-        startMonth: el2.startMonth.value,
-        months: [...form.querySelectorAll('input[name="months"]:checked')].map((c) => Number(c.value)),
-      };
-      openPicker(kind, item, now, categoryId);
-    });
-    form.prepend(head);
-
-    const field = (n) => form.querySelector(`[data-field="${n}"]`);
-    const freqSel = form.elements.frequency;
-    const showFields = () => {
-      const custom = freqSel.value === 'custom';
-      field('months').hidden = !custom;
-      field('startMonth').hidden = custom;
-    };
-    freqSel.addEventListener('change', showFields);
-
-    // Proposta della categoria: frequenza bloccata per alcune entrate (Stipendio, Tredicesima,
-    // Quattordicesima); per una voce nuova, o cambiando categoria, anche frequenza, mese, mesi e nome.
-    const prop = planProposalFor(cat);
-    const freqHint = field('frequency').querySelector('[data-hint]');
-    if (prop?.locked) {
-      freqSel.value = prop.frequency;
-      freqSel.disabled = true;
-      freqHint.textContent = 'Fissata per questa categoria.';
-    }
-    const changed = item && item.categoryId !== categoryId;
-    const sameAsDraft = draft && fromId === categoryId;
-    if (prop && !sameAsDraft && (!item || changed)) {
-      freqSel.value = prop.frequency;
-      if (prop.month) form.elements.startMonth.value = String(prop.month);
-      if (prop.months) {
-        const on = new Set(prop.months);
-        form.querySelectorAll('input[name="months"]').forEach((c) => { c.checked = on.has(Number(c.value)); });
-      }
-    }
-    // nome: quello della categoria per una voce nuova; cambiando categoria si aggiorna se era quello vecchio
-    const oldCat = item && catById(item.categoryId);
-    if (kept) form.elements.name.value = kept.name;
-    else if (cat && (!item || (changed && item.name === oldCat?.name))) form.elements.name.value = cat.name;
-    showFields();
-
-    show(form);
-    form.elements.amount.focus();
-  };
-
-  const byId = (id) => all.find((i) => i.id === id);
-  const on = (sel, fn) => el.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => fn(b)));
-  on('[data-edit]', (b) => { const i = byId(b.dataset.edit); openForm(i, i.categoryId); });
-  on('[data-archive]', async (b) => { await setFixedItemArchived(byId(b.dataset.archive), true); await refresh(); });
-  on('[data-restore]', async (b) => { await setFixedItemArchived(byId(b.dataset.restore), false); await refresh(); });
+  const wizard = (item = null) => openItemWizard({ kind, p, accounts, item, onDone: refresh });
+  setPageAction({ label: T.button, onClick: () => wizard() });
+  el.querySelector('[data-add]')?.addEventListener('click', () => wizard());
+  el.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => wizard(all.find((i) => i.id === b.dataset.id))));
 }
