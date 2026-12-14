@@ -1,5 +1,6 @@
 // Pannello dal basso (componente 10): fondo scuro, maniglia, titolo, Chiudi.
-// Si chiude con Chiudi, Esc o tocco sul fondo; il focus torna dove era.
+// Si chiude con Chiudi, Esc, tocco sul fondo o cambio di schermata (hashchange);
+// il focus torna dove era, salvo dopo un cambio di schermata.
 
 import { esc } from './dom.js';
 import { ICONS } from './icons.js';
@@ -21,16 +22,22 @@ export function openSheet({ title, content, onClose }) {
 
   const returnTo = document.activeElement;
   const onKey = (e) => { if (e.key === 'Escape') close(); };
-  function close() {
+  const onNav = () => close({ restoreFocus: false });
+  let closed = false;
+  function close({ restoreFocus = true } = {}) {
+    if (closed) return;
+    closed = true;
     document.removeEventListener('keydown', onKey);
+    window.removeEventListener('hashchange', onNav);
     back.remove();
     document.body.style.overflow = '';
-    returnTo?.focus?.();
+    if (restoreFocus) returnTo?.focus?.();
     onClose?.();
   }
   back.addEventListener('click', (e) => { if (e.target === back) close(); });
-  back.querySelector('[data-close]').addEventListener('click', close);
+  back.querySelector('[data-close]').addEventListener('click', () => close());
   document.addEventListener('keydown', onKey);
+  window.addEventListener('hashchange', onNav);
   document.body.style.overflow = 'hidden';
   document.body.append(back);
   back.querySelector('[data-close]').focus();
