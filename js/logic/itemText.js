@@ -68,18 +68,15 @@ export function itemWeight(item) {
     return {
       label, value: `${money(amount)} al mese`,
       line: months > 1
-        ? `Li metti da parte per ${months} mesi, fino a ${monthName(item.startMonth)}: ${money(year)} in tutto.`
+        ? `${money(year)} ${toMonth(monthName(item.startMonth))}, divisi sui ${months} mesi fino ad allora.`
         : `Tutto ${toMonth(monthName(item.startMonth))}: ${money(year)}.`,
     };
   }
   if (item.frequency === 'monthly') return { label, value: `${money(amount)} al mese`, line: `${money(year)} nell'anno.` };
-  const times = n === 1 ? 'una volta' : `${n} volte`;
-  return {
-    label, value: `${money(amount)} al mese`,
-    line: income
-      ? `${money(year)} nell'anno, ricevuti ${times}: li conto divisi su 12 mesi.`
-      : `Li metti da parte ogni mese: ${money(year)} nell'anno, pagati ${times}.`,
-  };
+  const times = income
+    ? (n === 1 ? "in un'unica volta" : `in ${n} volte`)
+    : (n === 1 ? 'in un unico pagamento' : `in ${n} pagamenti`);
+  return { label, value: `${money(amount)} al mese`, line: `${money(year)} nell'anno ${times}, divisi su 12 mesi.` };
 }
 
 // Totali dell'elenco: { perMonth, year, count } (sempre positivi).

@@ -29,13 +29,14 @@ test('riquadro del riepilogo', () => {
   const luce = itemWeight(v({ amount: -13600, frequency: 'bimonthly', startMonth: 2 }));
   assert.equal(luce.label, 'Pesa sul budget');
   assert.equal(luce.value, '68 € al mese');
-  assert.equal(luce.line, "Li metti da parte ogni mese: 816 € nell'anno, pagati 6 volte.");
+  assert.equal(luce.line, "816 € nell'anno in 6 pagamenti, divisi su 12 mesi.");
   assert.equal(itemWeight(v({ amount: -7000 })).line, "840 € nell'anno.");
-  assert.equal(itemWeight(v({ amount: -30000, frequency: 'once', startMonth: 3 })).line, 'Li metti da parte per 3 mesi, fino a marzo: 300 € in tutto.');
+  assert.equal(itemWeight(v({ amount: -30000, frequency: 'once', startMonth: 3 })).line, '300 € a marzo, divisi sui 3 mesi fino ad allora.');
   assert.equal(itemWeight(v({ amount: -30000, frequency: 'once', startMonth: 1 })).line, 'Tutto a gennaio: 300 €.');
   const tredicesima = itemWeight(v({ amount: 180000, frequency: 'annual', startMonth: 12 }));
   assert.equal(tredicesima.label, 'Conta nel budget');
   assert.equal(tredicesima.value, '150 € al mese');
+  assert.equal(tredicesima.line, "1.800 € nell'anno in un'unica volta, divisi su 12 mesi.");
   assert.equal(itemWeight(v({ amount: 50000, frequency: 'once', startMonth: 6 })).value, '500 €');
 });
 
