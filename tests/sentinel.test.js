@@ -102,3 +102,16 @@ test('proposta: punto peggiore più avanti, un solo Applica copre tutto il blocc
   const after = computePlan({ ...inp, budgets: [{ ...inp.budgets[0], months: changes[0].months }] });
   assert.deepEqual(after.alerts, []);
 });
+
+test('anteprima del Sistema: media prima e dopo per categoria spuntata', async () => {
+  const { cutPreview } = await import('../js/logic/sentinel.js');
+  const budgets = [
+    { categoryId: 'a', months: new Array(12).fill(4000) },
+    { categoryId: 'b', months: new Array(12).fill(4000) },
+    { categoryId: 'c', months: new Array(12).fill(3000) },
+  ];
+  const p = cutPreview({ budgets, months: [2, 3, 4, 5, 6], perMonth: 3600, categoryIds: ['a', 'b'] });
+  assert.deepEqual(p.get('a'), { before: 4000, after: 2200 });
+  assert.deepEqual(p.get('b'), { before: 4000, after: 2200 });
+  assert.equal(p.has('c'), false);
+});

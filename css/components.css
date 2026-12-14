@@ -208,3 +208,15 @@
 .amount-in:focus-within { border-color: var(--c-focus); }
 .amount-in input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--c-text); font-size: 36px; font-weight: 800; outline: none; }
 .amount-in span { font-size: 28px; font-weight: 800; color: var(--c-muted); }
+/* 15 · Messaggio con Annulla (U1e): sopra la barra, sparisce da solo */
+.toast { position: fixed; left: 16px; right: 16px; bottom: calc(112px + env(safe-area-inset-bottom)); z-index: 30; max-width: 608px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 6px; padding: 6px 8px 0 16px; overflow: hidden;
+  border-radius: var(--r-group); background: var(--c-nav-bg); color: var(--c-nav-active-text); }
+.toast-row { display: flex; align-items: center; gap: 12px; }
+.toast-body { flex: 1; display: flex; flex-direction: column; }
+.toast-text { font-size: 15px; font-weight: 800; }
+.toast-sub { font-size: 13px; color: var(--c-nav-text); }
+.toast-btn { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--c-highlight); font-size: 15px; font-weight: 800; }
+.toast-time { display: flex; height: 3px; margin: 0 -8px 0 -16px; background: var(--c-nav-active-bg); }
+.toast-time > span { flex: 1; background: var(--c-highlight); transform-origin: left; animation: toast-time linear forwards; }
+@keyframes toast-time { to { transform: scaleX(0); } }

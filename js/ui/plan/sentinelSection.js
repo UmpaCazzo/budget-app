@@ -1,13 +1,14 @@
 // Piano · Sistema (pannello dal basso, tela U0d): per il primo blocco di mesi in rosso propone quanto
 // togliere alle spese variabili dei mesi prima; spunte modificabili, "Applica" aggiorna i budget.
-// U1c: struttura nuova; anteprima del nuovo importo per categoria e "Annulla" per 5 s in U1d.
+// U1e: mentre si spunta, nuovo importo per categoria (in colore); dopo Applica «Annulla» per 5 s.
 
 import { esc, formatMoney } from '../components/dom.js';
 import { openSheet } from '../components/sheet.js';
+import { showToast } from '../components/toast.js';
 import { categoryLabel } from '../../themes/themes.js';
 import { saveVariableBudget } from '../../logic/plan.js';
 import { MONTHS_LONG } from '../../logic/planMath.js';
-import { firstOpenMonth, sentinelProposal, applyCut } from '../../logic/sentinel.js';
+import { firstOpenMonth, sentinelProposal, applyCut, cutPreview } from '../../logic/sentinel.js';
 
 export function openSistema(p, refresh) {
   const prop = sentinelProposal({
@@ -38,8 +39,8 @@ export function openSistema(p, refresh) {
       <div class="panel">${prop.options.map((o) => `
         <label class="item check-row">
           <input type="checkbox" data-cut="${o.category.id}"${o.suggested ? ' checked' : ''}>
-          <span class="item-body"><span class="item-title">${esc(categoryLabel(o.category))}</span>
-            <span class="item-sub">${formatMoney(o.avg)} al mese</span></span>
+          <span class="item-body"><span class="item-title">${esc(categoryLabel(o.category))}</span></span>
+          <span class="item-right"><span class="item-amount" data-after></span><span class="item-note" data-was></span></span>
         </label>`).join('')}</div>
       <p class="muted small" data-cover></p>
       <button type="button" class="btn btn--primary btn--block" data-apply>Applica</button>`;
@@ -52,6 +53,15 @@ export function openSistema(p, refresh) {
   const chosen = () => [...box.querySelectorAll('[data-cut]:checked')].map((c) => c.dataset.cut);
   const cover = () => {
     const ids = chosen();
+    const preview = cutPreview({ budgets: p.budgets, months: prop.months, perMonth: prop.perMonth, categoryIds: ids });
+    for (const o of prop.options) {
+      const row = box.querySelector(`[data-cut="${o.category.id}"]`).closest('.check-row');
+      const v = preview.get(o.category.id);
+      const after = row.querySelector('[data-after]');
+      after.textContent = `${formatMoney(v ? v.after : o.avg)}/mese`;
+      after.classList.toggle('sys-new', !!v);
+      row.querySelector('[data-was]').textContent = v ? `era ${formatMoney(v.before)} · −${formatMoney(v.before - v.after)}` : 'invariato';
+    }
     const avail = prop.options.filter((o) => ids.includes(o.category.id)).reduce((s, o) => s + o.avg, 0);
     const miss = prop.perMonth - avail;
     box.querySelector('[data-cover]').innerHTML = !ids.length ? 'Spunta almeno una categoria.'
@@ -62,9 +72,18 @@ export function openSistema(p, refresh) {
   box.querySelectorAll('[data-cut]').forEach((c) => c.addEventListener('change', cover));
   cover();
   apply.addEventListener('click', async () => {
-    const { changes } = applyCut({ budgets: p.budgets, months: prop.months, perMonth: prop.perMonth, categoryIds: chosen() });
+    const { changes, missing } = applyCut({ budgets: p.budgets, months: prop.months, perMonth: prop.perMonth, categoryIds: chosen() });
+    const before = changes.map((c) => ({ budget: c.budget, months: [...c.budget.months] }));
     for (const c of changes) await saveVariableBudget(p.year, c.budget.categoryId, c.months, c.budget);
     sheet.close();
     await refresh();
+    showToast({
+      text: 'Budget modificati',
+      sub: missing ? '' : `${MONTHS_LONG[block.start].replace(/^./, (x) => x.toUpperCase())} non è più sotto zero`,
+      onAction: async () => {
+        for (const b of before) await saveVariableBudget(p.year, b.budget.categoryId, b.months, b.budget);
+        await refresh();
+      },
+    });
   });
 }

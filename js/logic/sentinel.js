@@ -78,3 +78,11 @@ export function applyCut({ budgets, months, perMonth, categoryIds }) {
   }
   return { changes: [...next].map(([budget, newMonths]) => ({ budget, months: newMonths })), missing };
 }
+
+// Anteprima del Sistema: per ogni categoria spuntata, media sui mesi della proposta prima e dopo il taglio.
+// Restituisce Map categoryId → { before, after }.
+export function cutPreview({ budgets, months, perMonth, categoryIds }) {
+  const avg = (arr) => Math.round(sum(months.map((m) => arr[m] || 0)) / (months.length || 1));
+  const { changes } = applyCut({ budgets, months, perMonth, categoryIds });
+  return new Map(changes.map((c) => [c.budget.categoryId, { before: avg(c.budget.months), after: avg(c.months) }]));
+}

@@ -150,3 +150,28 @@ span.grid-toggle { padding-left: 22px; }
 .summary-row .item-sub { font-weight: 700; }
 .summary-change { font-size: 15px; font-weight: 800; color: var(--c-sel); }
 .panel[data-group] .group-head .item-amount { font-size: 14px; font-weight: 700; color: var(--c-muted); }
+
+/* Spese variabili (U1e): elenco per gruppo, mesi diversi, barrette del riepilogo */
+.list-label { margin: 4px 4px -8px; font-size: 13px; font-weight: 800; color: var(--c-muted); }
+.budget-row--empty .item-sub { color: var(--c-sel); font-weight: 800; }
+.budget-row--empty .item-amount { color: var(--c-muted); }
+.item-icon--big { width: 40px; height: 40px; font-size: 16px; }
+.month-cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.month-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; padding: 6px 4px; border: 2px solid var(--c-surface);
+  border-radius: var(--r-btn); background: var(--c-surface); }
+.month-cell span { font-size: 12px; font-weight: 700; color: var(--c-muted); }
+.month-cell input { width: 100%; border: 0; background: transparent; color: var(--c-text); text-align: center; font-size: 17px; font-weight: 800; outline: none; }
+.month-cell--diff { border-color: var(--c-sel); }
+.month-cell--diff input { color: var(--c-sel); }
+.month-cell:focus-within { border-color: var(--c-focus); }
+.month-reset { align-self: flex-start; padding: 0; }
+.month-total { text-align: center; }
+.bars-box { gap: 6px; padding: 14px 12px 10px; }
+.bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; height: 104px; }
+.bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; height: 100%; }
+.bar i { font-style: normal; font-size: 10px; font-weight: 800; color: var(--c-sel); }
+.bar > span { width: 100%; min-height: 2px; border-radius: 4px 4px 2px 2px; background: var(--c-ghost); }
+.bar--diff > span { background: var(--c-sel); }
+.bars-lbl { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 11px; font-weight: 700; color: var(--c-muted); }
+.sys-new { color: var(--c-sel); }
+.wizard-chosen .wizard-q { color: var(--c-text); }
