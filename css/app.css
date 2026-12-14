@@ -148,7 +148,8 @@ span.grid-toggle { padding-left: 22px; }
 .bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; height: 104px; }
 .bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; height: 100%; }
 .bar i { font-style: normal; font-size: 10px; font-weight: 800; color: var(--c-sel); }
-.bar > span { width: 100%; min-height: 2px; border-radius: 4px 4px 2px 2px; background: var(--c-ghost); }
+.bar > span { width: 100%; min-height: 2px; border-radius: 4px 4px 2px 2px; background: var(--c-cat3-fg); opacity: .55; }
+.bar--diff > span { opacity: 1; }
 .bar--diff > span { background: var(--c-sel); }
 .bars-lbl { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 11px; font-weight: 700; color: var(--c-muted); }
 .sys-new { color: var(--c-sel); }
