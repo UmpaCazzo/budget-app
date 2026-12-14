@@ -61,7 +61,7 @@ test('griglia per gruppi: totali positivi, voci ordinate, righe di chiusura', ()
   assert.deepEqual(fixed.items.map((i) => i.name), ['Assicurazione auto', 'Affitto']);
   assert.deepEqual(fixed.values, [240000, 240000, 240000, 240000]);
   assert.equal(fixed.year, 960000);
-  assert.deepEqual(g.closing.map((r) => r.name), ['Netto dopo le fisse', 'Libero mensile', 'Saldo conti previsto', 'di cui impegnato']);
+  assert.deepEqual(g.closing.map((r) => r.name), ['Netto dopo le fisse', 'Libero mensile', 'Saldo conti previsto', 'di cui impegnato', 'di cui da parte']);
   assert.equal(g.closing[2].values.length, 4);
   assert.equal(g.closing[2].year, calc.balance[11]);
 });
@@ -70,4 +70,31 @@ test('media al mese arrotondata all\'euro', () => {
   assert.equal(perMonth(1060000), 88300);
   assert.equal(perMonth(-80000), -6700);
   assert.equal(perMonth(0), 0);
+});
+
+test('risparmio nel Piano: libero da 420 a 28 €, saldo invariato, da parte 6.204 €, sentinella sul disponibile', () => {
+  const base = {
+    categories: [{ id: 'inc', type: 'income' }, { id: 'rent', type: 'fixed' }],
+    budgets: [], startBalance: 300000,
+    items: [{ categoryId: 'inc', frequency: 'monthly', amount: 200000 }, { categoryId: 'rent', frequency: 'monthly', amount: -158000 }],
+  };
+  const plain = computePlan(base);
+  const c = computePlan({ ...base, savings: new Array(12).fill(39200), setAsideStart: 150000 });
+  const o = planOverview(c);
+  assert.equal(o.freeBeforeMonth, 42000);
+  assert.equal(o.savingsMonth, 39200);
+  assert.equal(o.freeMonth, 2800);
+  assert.equal(c.balance[11], 804000);
+  assert.deepEqual(c.balance, plain.balance);
+  assert.equal(c.setAside[11], 620400);
+  assert.deepEqual(c.alerts, []);
+  const g = gridGroups(c, 'year');
+  assert.deepEqual(g.savings, { values: [470400], year: 470400 });
+  assert.equal(g.closing[4].year, 620400);
+  // stesso piano ma con 1.000 € al 1° gennaio: i soldi da parte superano il saldo → mesi in rosso
+  const tight = computePlan({ ...base, startBalance: 100000, savings: new Array(12).fill(39200), setAsideStart: 150000 });
+  assert.equal(tight.alerts[0].month, 0);
+  assert.equal(tight.alerts[0].balance, 100000 + 42000 - 150000 - 39200);
+  assert.equal(tight.alerts.length, 12);
+  assert.equal(tight.alerts[11].balance, -16400);
 });

@@ -21,7 +21,7 @@ const cell = (v, bad = true) => `<td>${v ? `<span class="${bad && v < 0 ? 'bad' 
 function gridHtml(p, view) {
   const byId = new Map(p.categories.map((c) => [c.id, c]));
   const order = (c) => { const g = c.parentId ? byId.get(c.parentId) : c; return (g?.order ?? 0) * 1000 + (c.parentId ? (c.order ?? 0) : -1); };
-  const { groups, closing } = gridGroups(p.calc, view, { order, label: categoryLabel });
+  const { groups, savings, closing } = gridGroups(p.calc, view, { order, label: categoryLabel });
   const showTotal = view !== 'year';
   const row = (values, year) => values.map((v) => cell(v)).join('') + (showTotal ? cell(year) : '');
   let body = '';
@@ -33,9 +33,8 @@ function gridHtml(p, view) {
     body += `<tr class="grid-group"><th scope="row">${head}</th>${row(g.values, g.year)}</tr>`;
     if (isOpen) body += g.items.map((i) => `<tr class="grid-item"><th scope="row">${esc(i.name)}</th>${row(i.values, i.year)}</tr>`).join('');
   }
-  const blank = periodLabels(view).map(() => cell(0)).join('') + (showTotal ? cell(0) : '');
-  body += `<tr class="grid-group"><th scope="row"><span class="grid-toggle">Risparmio</span></th>${blank}</tr>`;
-  body += closing.map((r, k) => `<tr class="grid-close${k === 0 ? ' grid-close--first' : ''}${k === 3 ? ' grid-close--soft' : ''}"><th scope="row">${r.name}</th>${row(r.values, r.year)}</tr>`).join('');
+  body += `<tr class="grid-group"><th scope="row"><span class="grid-toggle">Risparmio</span></th>${row(savings.values, savings.year)}</tr>`;
+  body += closing.map((r, k) => `<tr class="grid-close${k === 0 ? ' grid-close--first' : ''}${k >= 3 ? ' grid-close--soft' : ''}"><th scope="row">${r.name}</th>${row(r.values, r.year)}</tr>`).join('');
   return `
     <div class="panel grid-box">
       <table class="grid">

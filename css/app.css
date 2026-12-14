@@ -154,3 +154,42 @@ span.grid-toggle { padding-left: 22px; }
 .bars-lbl { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 11px; font-weight: 700; color: var(--c-muted); }
 .sys-new { color: var(--c-sel); }
 .wizard-chosen .wizard-q { color: var(--c-text); }
+
+/* Progressi (B4b): proposta del cuscinetto, tappe, cuscinetto, obiettivi */
+.hero-title { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
+.hero-title svg { flex-shrink: 0; padding: 8px; box-sizing: content-box; border-radius: var(--r-icon); background: var(--c-highlight); color: var(--c-on-highlight); }
+.offer { display: flex; flex-direction: column; gap: 6px; }
+.offer hr { width: 100%; border: 0; height: 1px; background: var(--c-line); margin: 8px 0; }
+.offer-label { font-size: 14px; font-weight: 800; }
+.offer-label:first-child { color: var(--c-muted); font-weight: 700; }
+.offer-value { font-size: 32px; font-weight: 800; line-height: 1.1; }
+.offer-sub { font-size: 14px; font-weight: 700; }
+.offer-link { align-self: flex-start; min-height: 44px; padding: 0; }
+.offer-actions { display: flex; flex-direction: column; gap: 10px; }
+.amount-in--small { min-height: 52px; }
+.amount-in--small input { font-size: 20px; }
+.amount-in--small span { font-size: 18px; }
+.stages { list-style: none; margin: 4px 0; padding: 0; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.stages::before { content: ""; position: absolute; top: 11px; left: 16%; right: 16%; height: 2px; background: var(--c-ghost); }
+.stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 15px; }
+.stage .muted { font-size: 12px; font-weight: 700; line-height: 1.25; }
+.stage-dot { width: 24px; height: 24px; box-sizing: border-box; border-radius: 12px; border: 3px solid var(--c-ghost); background: var(--c-surface); }
+.stage--done .stage-dot { border-color: var(--c-sel); background: var(--c-sel); }
+.cushion { display: flex; flex-direction: column; gap: 10px; }
+.cushion-head { display: flex; align-items: center; gap: 10px; }
+.cushion-head strong { flex: 1; font-size: 18px; }
+.cushion-saved { font-size: 22px; font-weight: 800; color: var(--c-text); }
+.cushion-choice { min-height: 72px; }
+.cushion-pct { min-width: 52px; font-size: 20px; font-weight: 800; }
+.cushion-left { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.basis { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.basis li { display: flex; gap: 12px; }
+.basis li > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.basis-num { flex-shrink: 0; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; background: var(--c-chip-bg); color: var(--c-chip-text); }
+.goal-row .item-body { gap: 4px; }
+.goal-row .item-amount { display: flex; flex-direction: column; align-items: flex-end; }
+.goal-good { color: var(--c-good); font-weight: 700; }
+.goal-mid { color: var(--c-mid); font-weight: 700; }
+.goal-bad { color: var(--c-bad); font-weight: 700; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -67,8 +67,10 @@ export const isSpread = (item) => item.frequency !== 'monthly' && !(item.frequen
 
 // Calcolo completo. items: voci fisse attive; budgets: [{categoryId, months}] (importi positivi = spesa);
 // categories: tutte; startBalance: saldo dei conti a inizio anno.
+// savings: quote di cuscinetto e obiettivi mese per mese (positive); setAsideStart: già da parte al 1° gennaio.
+// I soldi messi da parte restano sul conto: non cambiano il saldo, ma non sono disponibili.
 // Righe per categoria: cost = peso sul budget, cash = movimento reale.
-export function computePlan({ items, budgets, categories, startBalance }) {
+export function computePlan({ items, budgets, categories, startBalance, savings = new Array(12).fill(0), setAsideStart = 0 }) {
   const byId = new Map(categories.map((c) => [c.id, c]));
   const rows = new Map();
   const row = (categoryId) => {
@@ -108,16 +110,26 @@ export function computePlan({ items, budgets, categories, startBalance }) {
     for (let m = 0; m < 12; m++) { totals[k][m] += r.cost[m]; cashNet[m] += r.cash[m]; }
   }
   const net = totals.income.map((v, m) => v + totals.fixed[m]);       // netto dopo le fisse
-  const free = net.map((v, m) => v + totals.variable[m]);             // libero mensile
+  const freeBefore = net.map((v, m) => v + totals.variable[m]);      // libero prima del risparmio
+  const save = Array.from({ length: 12 }, (_, m) => savings[m] || 0);
+  const free = freeBefore.map((v, m) => v - save[m]);                 // libero mensile
 
   const balance = [];
   let bal = startBalance;
   for (let m = 0; m < 12; m++) { bal += cashNet[m]; balance.push(bal); }
 
-  // Sentinella (prima versione): mesi in cui il saldo previsto va sotto zero.
-  const alerts = balance.map((v, m) => ({ month: m, balance: v })).filter((a) => a.balance < 0);
+  // Da parte a fine mese: già da parte + quote messe da parte finora.
+  const setAside = [];
+  let aside = setAsideStart;
+  for (let m = 0; m < 12; m++) { aside += save[m]; setAside.push(aside); }
 
-  return { rows: [...rows.values()].filter((r) => r.category), kindOf, totals, net, free, cashNet, balance, committed, alerts };
+  // Sentinella: mesi in cui il saldo previsto meno i soldi da parte va sotto zero.
+  const alerts = balance.map((v, m) => ({ month: m, balance: v - setAside[m] })).filter((a) => a.balance < 0);
+
+  return {
+    rows: [...rows.values()].filter((r) => r.category), kindOf, totals, net, freeBefore, savings: save, free,
+    cashNet, balance, committed, setAside, alerts,
+  };
 }
 
 // Raggruppa per periodi. view: 'month' (12) | 'quarter' (4) | 'year' (1).

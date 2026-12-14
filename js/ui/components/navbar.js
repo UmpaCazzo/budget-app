@@ -1,4 +1,4 @@
-// Barra di navigazione: E ora? · Piano · + · Fondi · Altro (componente 2 della tela).
+// Barra di navigazione: E ora? · Piano · + · Progressi · Altro (componente 2 della tela).
 // Le voci sono le schermate con `nav`; il + sta al centro e chiama onAdd.
 
 import { esc } from './dom.js';

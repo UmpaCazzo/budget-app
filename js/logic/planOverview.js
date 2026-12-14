@@ -10,16 +10,20 @@ const cap = (t) => t[0].toUpperCase() + t.slice(1);
 export const perMonth = (yearCents) => Math.round(yearCents / 1200) * 100;
 
 // calc = risultato di computePlan. Importi in centesimi; quelli "al mese" sono la media dell'anno all'euro.
-// bar: quote dell'anno sulle entrate (percentuali intere 0–100, somma ≤ 100); savings = 0 fino a B4.
-export function planOverview(calc, { savings = 0 } = {}) {
+// bar: quote dell'anno sulle entrate (percentuali intere 0–100, somma ≤ 100).
+// freeBeforeMonth: libero al mese prima del risparmio (base della percentuale del cuscinetto).
+export function planOverview(calc) {
   const income = sum(calc.totals.income);
   const fixed = -sum(calc.totals.fixed);
   const variable = -sum(calc.totals.variable);
-  const freeYear = sum(calc.free) - savings;
+  const savings = sum(calc.savings || []);
+  const freeYear = sum(calc.free);
   const red = new Set(calc.alerts.map((a) => a.month));
   return {
     income, fixed, variable, savings, freeYear,
+    savingsMonth: perMonth(savings),
     freeMonth: perMonth(freeYear),
+    freeBeforeMonth: perMonth(sum(calc.freeBefore || calc.free)),
     balanceEnd: calc.balance[11],
     committedEnd: calc.committed[11],
     bar: quotaBar({ income, fixed, savings, variable }),
@@ -63,13 +67,16 @@ export function gridGroups(calc, view, { order = () => 0, label = (c) => c.name 
   }));
   const flow = (name, arr) => ({ name, values: sumBy(arr, view), year: sum(arr) });
   const end = (name, arr) => ({ name, values: endBy(arr, view), year: arr[11] });
+  const savings = calc.savings || new Array(12).fill(0);
   return {
     groups,
+    savings: { values: sumBy(savings, view), year: sum(savings) },
     closing: [
       flow('Netto dopo le fisse', calc.net),
       flow('Libero mensile', calc.free),
       end('Saldo conti previsto', calc.balance),
       end('di cui impegnato', calc.committed),
+      end('di cui da parte', calc.setAside || new Array(12).fill(0)),
     ],
   };
 }

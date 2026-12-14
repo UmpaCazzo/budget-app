@@ -42,6 +42,15 @@ function heroHtml(o, full, year) {
     </div>`;
 }
 
+// «Cuscinetto e 2 obiettivi», «Cuscinetto», «1 obiettivo», «niente da parte».
+function savingsSub(funds) {
+  const goals = funds.filter((f) => f.kind === 'goal').length;
+  const parts = [];
+  if (funds.some((f) => f.kind === 'cushion')) parts.push('Cuscinetto');
+  if (goals) parts.push(count(goals, 'obiettivo', 'obiettivi'));
+  return parts.length ? parts.join(' e ') : 'niente da parte';
+}
+
 function tilesHtml(p, o, full) {
   const isIncome = (i) => p.categories.find((c) => c.id === i.categoryId)?.type === 'income';
   const incomes = p.items.filter(isIncome).length;
@@ -51,7 +60,7 @@ function tilesHtml(p, o, full) {
   const tiles = [
     ['piano-entrate', 'income', 'cat1', 'Entrate', v(o.income), count(incomes, 'voce', 'voci', 'nessuna voce')],
     ['piano-fisse', 'fixed', 'cat2', 'Spese fisse', v(o.fixed), count(fixed, 'voce', 'voci', 'nessuna voce')],
-    ['fondi', 'savings', 'cat3', 'Risparmio', full ? formatMoney(o.savings) : '–', 'nessun fondo'],
+    ['progressi', 'savings', 'cat3', 'Risparmio', full ? formatMoney(o.savingsMonth) : '–', savingsSub(p.funds)],
     ['piano-variabili', 'cart', 'cat4', 'Spese variabili', v(o.variable), count(budgets, 'budget', 'budget', 'nessun budget')],
   ];
   return `<nav class="plan-tiles" aria-label="Parti del piano">${tiles.map(([id, icon, cat, label, value, sub]) => `

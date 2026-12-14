@@ -11,6 +11,7 @@ import { renderPlan } from './plan/planScreen.js';
 import { renderDetails } from './plan/detailsScreen.js';
 import { renderIncome, renderFixed, renderVariable } from './plan/planParts.js';
 import { renderPreview } from './more/previewScreen.js';
+import { renderProgress } from './progress/progressScreen.js';
 
 function placeholder(text) {
   return (el) => {
@@ -54,7 +55,7 @@ async function renderSettings(el) {
 export const SCREENS = [
   { id: 'mese', label: 'E ora?', icon: 'now', nav: true, render: placeholder('Scadenze e spese del mese: in arrivo (B5).') },
   { id: 'piano', label: 'Piano', icon: 'plan', nav: true, render: renderPlan },
-  { id: 'fondi', label: 'Fondi', icon: 'funds', nav: true, render: placeholder('Fondi e risparmio: in arrivo (B4).') },
+  { id: 'progressi', label: 'Progressi', icon: 'flag', nav: true, render: renderProgress },
   { id: 'altro', label: 'Altro', icon: 'more', nav: true, render: renderMore },
   { id: 'piano-dettagli', label: "Dettagli dell'anno", parent: 'piano', render: renderDetails },
   { id: 'piano-entrate', label: 'Entrate', parent: 'piano', render: renderIncome },
