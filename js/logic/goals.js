@@ -2,11 +2,11 @@
 // I calcoli stanno in goalMath.js; qui solo lettura e scrittura.
 
 import { getAll, getAllByIndex, write, newId } from '../db/db.js';
-import { goalPlans, archivePlans, firstQuotaMonth, monthIndex, fromIndex } from './goalMath.js';
+import { goalPlans, archivePlans, rewritePlans, setPlanMonth, firstQuotaMonth, monthIndex, fromIndex } from './goalMath.js';
 
-// Oggi come { year, month }.
+// Oggi come { year, month, day }.
 export function today(d = new Date()) {
-  return { year: d.getFullYear(), month: d.getMonth() + 1 };
+  return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
 }
 
 // Scadenza: salvata come 'aaaa-mm', usata come mese assoluto.
@@ -79,20 +79,33 @@ export async function createGoal({ name, goalType = 'saving', target = null, sta
   return saveWithPlans(fund, planRows(fund.id, rows));
 }
 
-// Nuova quota dal mese dopo oggi (fino alla scadenza, o a dicembre se non c'è). I mesi già passati restano.
+const withIds = (fundId, rows) => rows.map((r) => (r.id ? r : { id: newId(), fundId, ...r }));
+
+// Nuova quota dal primo mese delle quote (fino alla scadenza, o a dicembre se non c'è). I mesi prima restano.
 export async function changeQuota(fund, quota, { pct, now = today() } = {}) {
-  const existing = await plansOf(fund.id);
-  const from = firstQuotaMonth(now);
-  const fresh = goalPlans({ start: from, deadline: deadlineIndex(fund), quota });
-  const rows = fresh.map((r) => {
-    const old = existing.find((p) => p.year === r.year);
-    return { year: r.year, months: r.months.map((v, m) => (old && monthIndex(r.year, m + 1) < from ? old.months[m] : v)) };
-  });
+  const { keep, drop } = rewritePlans(await plansOf(fund.id), { from: firstQuotaMonth(now), deadline: deadlineIndex(fund), quota });
   const updated = pct == null ? fund : { ...fund, quotaPct: pct };
-  return saveWithPlans(updated, planRows(fund.id, rows, existing));
+  return saveWithPlans(updated, withIds(fund.id, keep), drop);
 }
 
-// Archivia: sparisce da Progressi; quote tolte dal mese dopo in poi, quelle passate restano.
+// Modifica di un obiettivo: scheda e quote riscritte dal primo mese delle quote (con la nuova scadenza).
+export async function updateGoal(fund, { name, goalType, target = null, startAmount = 0, deadline = null, quota, now = today() }) {
+  if (!name?.trim()) throw new Error('Il nome è obbligatorio');
+  const updated = {
+    ...fund, name: name.trim(), goalType, targetAmount: target,
+    targetDate: target != null && deadline != null ? deadlineKey(deadline) : null, startAmount: Math.max(0, startAmount || 0),
+  };
+  const { keep, drop } = rewritePlans(await plansOf(fund.id), { from: firstQuotaMonth(now), deadline: deadlineIndex(updated), quota });
+  return saveWithPlans(updated, withIds(fund.id, keep), drop);
+}
+
+// Quota di un solo mese (i = mese assoluto).
+export async function setMonthQuota(fund, i, cents) {
+  const { keep, drop } = setPlanMonth(await plansOf(fund.id), i, cents);
+  return saveWithPlans(fund, withIds(fund.id, keep), drop);
+}
+
+// Archivia: sparisce da Progressi; quote tolte dal primo mese delle quote in poi, quelle prima restano.
 export async function archiveFund(fund, now = today()) {
   const { keep, drop } = archivePlans(await plansOf(fund.id), now);
   return saveWithPlans({ ...fund, archived: true }, keep, drop);

@@ -19,7 +19,8 @@ const navbar = createNavbar({
 });
 
 async function route() {
-  const id = location.hash.replace(/^#\//, '') || DEFAULT_SCREEN;
+  // #/schermata o #/schermata/argomento (es. #/obiettivo/<id>)
+  const [id = DEFAULT_SCREEN, arg = ''] = (location.hash.replace(/^#\//, '') || DEFAULT_SCREEN).split('/');
   const screen = SCREENS.find((s) => s.id === id) || SCREENS.find((s) => s.id === DEFAULT_SCREEN);
   const parent = screen.parent && SCREENS.find((s) => s.id === screen.parent);
   setPageHead({ title: screen.title || screen.label, back: parent ? { id: parent.id, label: parent.label } : null });
@@ -27,7 +28,7 @@ async function route() {
   setActive(navbar, screen.parent || screen.id);
   screenEl.innerHTML = '';
   window.scrollTo(0, 0);
-  await screen.render(screenEl);
+  await screen.render(screenEl, decodeURIComponent(arg));
 }
 
 async function start() {

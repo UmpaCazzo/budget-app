@@ -1,6 +1,6 @@
 // Calcoli puri di cuscinetto e obiettivi (B4b). Niente database né HTML.
 // Importi in centesimi (positivi = soldi messi da parte). Mesi assoluti: index = anno * 12 + (mese − 1),
-// così si contano i mesi anche a cavallo degli anni. now = { year, month } con month 1–12.
+// così si contano i mesi anche a cavallo degli anni. now = { year, month, day? } con month 1–12.
 
 import { occurrences, sum, MONTHS_LONG } from './planMath.js';
 
@@ -14,8 +14,9 @@ export const OPEN_PCTS = [25, 50, 75];              // obiettivi senza scadenza 
 export const monthIndex = (year, month) => year * 12 + (month - 1);
 export const fromIndex = (i) => ({ year: Math.floor(i / 12), month: (i % 12) + 1 });
 export const monthLabel = (i) => { const { year, month } = fromIndex(i); return `${MONTHS_LONG[month - 1]} ${year}`; };
-// Primo mese delle quote: il mese dopo oggi.
-export const firstQuotaMonth = (now) => monthIndex(now.year, now.month) + 1;
+// Primo mese delle quote: fino al 15 il mese corrente, dal 16 il mese dopo (senza giorno: il mese dopo).
+export const QUOTA_LAST_DAY = 15;
+export const firstQuotaMonth = (now) => monthIndex(now.year, now.month) + ((now.day ?? 99) <= QUOTA_LAST_DAY ? 0 : 1);
 // Mesi da start a end, entrambi compresi.
 export const monthsBetween = (start, end) => Math.max(0, end - start + 1);
 
@@ -122,7 +123,7 @@ export function quotaAt(plans, i) {
   return plans.find((p) => p.year === year)?.months[month - 1] || 0;
 }
 
-// Primo mese da oggi in poi con una quota (un obiettivo appena creato parte dal mese dopo); null se nessuno.
+// Primo mese da oggi in poi con una quota (un obiettivo creato dopo il 15 parte dal mese dopo); null se nessuno.
 export function nextQuotaMonth(plans, now) {
   const cur = monthIndex(now.year, now.month);
   const months = [];
@@ -161,18 +162,48 @@ export function goalStatus({ target = null, deadline = null, saved, plans, now }
     : { kind: 'behind', saved, missing, quota, needed };
 }
 
-// Archivia: quote azzerate dal mese dopo oggi; le righe rimaste tutte a 0 si tolgono.
+// Archivia: quote azzerate dal primo mese delle quote; le righe rimaste tutte a 0 si tolgono.
 // plans: righe salvate (con id). → { keep: [righe cambiate], drop: [righe da togliere] }
-export function archivePlans(plans, now) {
-  const from = firstQuotaMonth(now);
+export const archivePlans = (plans, now) => rewritePlans(plans, { from: firstQuotaMonth(now), quota: 0 });
+
+// Riscrive le quote da from in poi: quota fino alla scadenza (senza scadenza: fino a dicembre dell'anno di from),
+// 0 dopo; i mesi prima di from restano. Righe nuove senza id. → { keep: [righe cambiate o nuove], drop }
+export function rewritePlans(plans, { from, deadline = null, quota }) {
+  const fresh = quota > 0 ? goalPlans({ start: from, deadline, quota }) : [];
+  const years = new Set([...plans.map((p) => p.year), ...fresh.map((r) => r.year)]);
   const keep = [];
   const drop = [];
-  for (const p of plans) {
-    const months = p.months.map((v, m) => (monthIndex(p.year, m + 1) >= from ? 0 : v));
-    if (months.every((v) => !v)) drop.push(p);
-    else if (months.some((v, m) => v !== p.months[m])) keep.push({ ...p, months });
+  for (const year of [...years].sort((a, b) => a - b)) {
+    const old = plans.find((p) => p.year === year);
+    const f = fresh.find((r) => r.year === year);
+    const months = new Array(12).fill(0).map((_, m) =>
+      (monthIndex(year, m + 1) < from ? old?.months[m] || 0 : f?.months[m] || 0));
+    if (months.every((v) => !v)) { if (old) drop.push(old); }
+    else if (!old) keep.push({ year, months });
+    else if (months.some((v, m) => v !== (old.months[m] || 0))) keep.push({ ...old, months });
   }
   return { keep, drop };
+}
+
+// Quote cambiate a mano: dal primo mese delle quote all'ultimo con una quota non sono tutte uguali
+// (anche un anno tolto perché tutto a 0 conta come mesi a 0).
+export function handEdited(plans, now) {
+  const from = firstQuotaMonth(now);
+  let last = -1;
+  for (const p of plans) p.months.forEach((v, m) => { const i = monthIndex(p.year, m + 1); if (v && i > last) last = i; });
+  const vals = new Set();
+  for (let i = from; i <= last; i++) vals.add(quotaAt(plans, i));
+  return vals.size > 1;
+}
+
+// Quota di un solo mese (Dettaglio). → { keep, drop } come rewritePlans.
+export function setPlanMonth(plans, i, cents) {
+  const { year, month } = fromIndex(i);
+  const old = plans.find((p) => p.year === year);
+  const months = old ? [...old.months] : new Array(12).fill(0);
+  months[month - 1] = Math.max(0, cents);
+  if (months.every((v) => !v)) return { keep: [], drop: old ? [old] : [] };
+  return { keep: [old ? { ...old, months } : { year, months }], drop: [] };
 }
 
 // Riga Risparmio del Piano: somma delle quote dell'anno, mese per mese (importi positivi).

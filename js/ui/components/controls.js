@@ -54,3 +54,15 @@ export function createSwitch({ label, on = false, onChange }) {
   });
   return b;
 }
+
+// «‹ 2027 ›»: anno con frecce (Piano, Dettaglio obiettivo). min/max facoltativi: la freccia si spegne al limite.
+export function createYearSwitch(year, onChange, { min = -Infinity, max = Infinity } = {}) {
+  const box = document.createElement('div');
+  box.className = 'year-switch';
+  box.innerHTML = `
+    <button type="button" class="icon-btn" data-step="-1" aria-label="Anno precedente"${year <= min ? ' disabled' : ''}><span class="flip">${ICONS.chevron}</span></button>
+    <strong aria-live="polite">${year}</strong>
+    <button type="button" class="icon-btn" data-step="1" aria-label="Anno successivo"${year >= max ? ' disabled' : ''}>${ICONS.chevron}</button>`;
+  box.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => onChange(year + Number(b.dataset.step))));
+  return box;
+}

@@ -12,6 +12,7 @@ import { renderDetails } from './plan/detailsScreen.js';
 import { renderIncome, renderFixed, renderVariable } from './plan/planParts.js';
 import { renderPreview } from './more/previewScreen.js';
 import { renderProgress } from './progress/progressScreen.js';
+import { renderGoalDetail } from './progress/goalDetail.js';
 
 function placeholder(text) {
   return (el) => {
@@ -57,6 +58,7 @@ export const SCREENS = [
   { id: 'piano', label: 'Piano', icon: 'plan', nav: true, render: renderPlan },
   { id: 'progressi', label: 'Progressi', icon: 'flag', nav: true, render: renderProgress },
   { id: 'altro', label: 'Altro', icon: 'more', nav: true, render: renderMore },
+  { id: 'obiettivo', label: 'Obiettivo', parent: 'progressi', render: renderGoalDetail },
   { id: 'piano-dettagli', label: "Dettagli dell'anno", parent: 'piano', render: renderDetails },
   { id: 'piano-entrate', label: 'Entrate', parent: 'piano', render: renderIncome },
   { id: 'piano-fisse', label: 'Spese fisse', parent: 'piano', render: renderFixed },

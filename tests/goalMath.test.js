@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   monthIndex, monthLabel, firstQuotaMonth, monthsBetween, monthlySpending, cushionStages, cushionProgress,
   cushionQuota, neededQuota, arrivalMonth, roundNice, quotaOptions, goalPlans, savedSoFar, goalStatus,
-  archivePlans, savingsRow, nextQuotaMonth,
+  archivePlans, savingsRow, nextQuotaMonth, rewritePlans, handEdited, setPlanMonth,
 } from '../js/logic/goalMath.js';
 
 const E = 100; // un euro in centesimi
@@ -175,4 +175,51 @@ test('testi dello stato', () => {
   assert.equal(statusText({ kind: 'behind', needed: 182 * E }).text, 'Servono 182 € al mese');
   assert.equal(statusText({ kind: 'arrive', quota: 100 * E, month: monthIndex(2043, 11) }).text, 'Con 100 € al mese arrivi a novembre 2043');
   assert.equal(statusText({ kind: 'open', saved: 300 * E }).text, 'Da parte 300 €');
+});
+
+test('regola del 15: fino al 15 si parte da questo mese, dal 16 dal mese dopo', () => {
+  assert.equal(monthLabel(firstQuotaMonth({ year: 2026, month: 12, day: 14 })), 'dicembre 2026');
+  assert.equal(monthLabel(firstQuotaMonth({ year: 2026, month: 12, day: 15 })), 'dicembre 2026');
+  assert.equal(monthLabel(firstQuotaMonth({ year: 2026, month: 12, day: 16 })), 'gennaio 2027');
+  // il 10 dicembre l'archiviazione toglie anche dicembre
+  const plans = [{ id: 'a', year: 2026, months: new Array(12).fill(100 * E) }];
+  const { keep } = archivePlans(plans, { year: 2026, month: 12, day: 10 });
+  assert.equal(keep[0].months[11], 0);
+  assert.equal(keep[0].months[10], 100 * E);
+});
+
+test('rewritePlans: mesi prima restano, poi nuova quota fino alla nuova scadenza, righe vuote tolte', () => {
+  const plans = [
+    { id: 'a', year: 2027, months: new Array(12).fill(120 * E) },
+    { id: 'b', year: 2028, months: new Array(12).fill(120 * E) },
+  ];
+  const from = monthIndex(2027, 4);
+  const { keep, drop } = rewritePlans(plans, { from, deadline: monthIndex(2027, 8), quota: 100 * E });
+  assert.deepEqual(keep[0].months, [120, 120, 120, 100, 100, 100, 100, 100, 0, 0, 0, 0].map((v) => v * E));
+  assert.equal(keep[0].id, 'a');
+  assert.deepEqual(drop.map((p) => p.id), ['b']);
+  // scadenza più lontana: nasce una riga nuova senza id
+  const longer = rewritePlans([plans[0]], { from, deadline: monthIndex(2028, 2), quota: 50 * E });
+  assert.equal(longer.keep.length, 2);
+  assert.equal(longer.keep[1].id, undefined);
+  assert.deepEqual(longer.keep[1].months.slice(0, 3), [50 * E, 50 * E, 0]);
+});
+
+test('handEdited e setPlanMonth: un mese cambiato a mano si riconosce', () => {
+  const now = { year: 2027, month: 3, day: 20 };
+  const plans = [{ id: 'a', year: 2027, months: new Array(12).fill(120 * E) }];
+  assert.equal(handEdited(plans, now), false);
+  const { keep } = setPlanMonth(plans, monthIndex(2027, 4), 0);
+  assert.equal(keep[0].months[3], 0);
+  assert.equal(handEdited(keep, now), true);
+  // un mese cambiato prima del primo mese delle quote non conta
+  assert.equal(handEdited(setPlanMonth(plans, monthIndex(2027, 2), 0).keep, now), false);
+  // nuovo anno: riga nuova
+  assert.equal(setPlanMonth(plans, monthIndex(2028, 1), 80 * E).keep[0].year, 2028);
+});
+
+test('handEdited: un anno tolto perché a 0 conta come modifica a mano', () => {
+  const plans = [{ id: 'b', year: 2027, months: new Array(12).fill(100 * E) }];
+  assert.equal(handEdited(plans, { year: 2026, month: 12, day: 10 }), true);   // dicembre 2026 a 0
+  assert.equal(handEdited(plans, { year: 2026, month: 12, day: 20 }), false);  // si parte da gennaio
 });

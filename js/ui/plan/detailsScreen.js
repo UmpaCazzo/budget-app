@@ -69,6 +69,11 @@ export async function renderDetails(el) {
           <span class="item-sub">Soldi già destinati a spese non mensili ancora da pagare (assicurazione, bollo…). Non sono da spendere.</span></span>
         <span class="item-amount">${formatMoney(p.calc.committed[11])}</span>
       </div>
+      <div class="item item--tall">
+        <span class="item-body"><span class="item-title">di cui da parte</span>
+          <span class="item-sub">Cuscinetto e obiettivi: restano sul conto ma non sono da spendere (previsto).</span></span>
+        <span class="item-amount">${formatMoney(p.calc.setAside?.[11] || 0)}</span>
+      </div>
     </div>
     <h2 class="section-title">Griglia</h2>
     <div data-seg></div>

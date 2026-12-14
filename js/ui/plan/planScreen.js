@@ -5,6 +5,7 @@
 import { esc, formatMoney } from '../components/dom.js';
 import { ICONS } from '../components/icons.js';
 import { setTitleAction } from '../components/pageHead.js';
+import { createYearSwitch } from '../components/controls.js';
 import { getActiveYear, setActiveYear, loadPlan, hasPlan, copyPlan } from '../../logic/plan.js';
 import { planOverview, warnTitle, perMonth } from '../../logic/planOverview.js';
 import { sum } from '../../logic/planMath.js';
@@ -13,16 +14,6 @@ import { openSistema } from './sentinelSection.js';
 const MONTH_INI = 'GFMAMGLASOND'.split('');
 const count = (n, one, many, none) => (n ? `${n} ${n === 1 ? one : many}` : none);
 
-function yearControl(year, onChange) {
-  const box = document.createElement('div');
-  box.className = 'year-switch';
-  box.innerHTML = `
-    <button type="button" class="icon-btn" data-step="-1" aria-label="Anno precedente"><span class="flip">${ICONS.chevron}</span></button>
-    <strong aria-live="polite">${year}</strong>
-    <button type="button" class="icon-btn" data-step="1" aria-label="Anno successivo">${ICONS.chevron}</button>`;
-  box.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => onChange(year + Number(b.dataset.step))));
-  return box;
-}
 
 function heroHtml(o, full, year) {
   const months = MONTH_INI.map((l, m) => `<span${o.months[m] ? ' class="warn"' : ''}>${l}</span>`).join('');
@@ -80,7 +71,7 @@ export async function renderPlan(el) {
   const warn = full && warnTitle(p.calc.alerts);
 
   const refresh = async () => { const y = window.scrollY; el.innerHTML = ''; await renderPlan(el); window.scrollTo(0, y); };
-  setTitleAction(yearControl(year, async (y) => { await setActiveYear(y); el.innerHTML = ''; await renderPlan(el); }));
+  setTitleAction(createYearSwitch(year, async (y) => { await setActiveYear(y); el.innerHTML = ''; await renderPlan(el); }));
 
   el.insertAdjacentHTML('beforeend', `
     <div class="plan-hero">

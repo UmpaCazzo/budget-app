@@ -18,7 +18,7 @@ export function openBasis({ monthSpend, pct, freeMonth }) {
 }
 
 // Schermata intera con 50/60/75/100%. onCreate(pct) salva e chiude; la cifra «già da parte» la porta chi apre.
-export function openMoreCushion({ freeMonth, pct = 50, onCreate }) {
+export function openMoreCushion({ freeMonth, pct = 50, onCreate, note = '', saveLabel = 'Crea il cuscinetto' }) {
   let chosen = pct;
   let busy = false;
   const wiz = openWizard({ onBack: () => wiz.close() });
@@ -37,7 +37,8 @@ export function openMoreCushion({ freeMonth, pct = 50, onCreate }) {
           <span class="choice-body"><span class="choice-title">${esc(c.month)}</span><span class="choice-sub">${esc(c.year)}</span></span>
           <span class="cushion-left"><span class="choice-sub">Ti resta libero</span><strong class="${c.bad ? 'bad' : ''}">${esc(c.left)}</strong></span>
         </button>`).join('')}</div>
-      <div class="wizard-foot"><button type="button" class="btn btn--primary btn--block" data-create>Crea il cuscinetto</button></div>`;
+      <div class="wizard-foot"><button type="button" class="btn btn--primary btn--block" data-create>${esc(saveLabel)}</button>
+        ${note ? `<p class="wizard-note">${esc(note)}</p>` : ''}</div>`;
     el.querySelectorAll('[data-pct]').forEach((b) => b.addEventListener('click', () => { chosen = Number(b.dataset.pct); draw(); }));
     el.querySelector('[data-create]').addEventListener('click', async () => {
       if (busy) return;

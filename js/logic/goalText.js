@@ -1,7 +1,10 @@
 // Testi di Progressi (cuscinetto e obiettivi): funzioni pure, testate. Importi in centesimi.
 
 import { formatMoney } from '../ui/components/dom.js';
-import { CUSHION_PCTS, cushionQuota, monthLabel } from './goalMath.js';
+import { CUSHION_PCTS, cushionQuota, monthLabel, monthIndex, monthsBetween, arrivalMonth } from './goalMath.js';
+
+// «a luglio» ma «ad agosto».
+export const toMonth = (i) => { const l = monthLabel(i); return `${/^[aeiou]/.test(l) ? 'ad' : 'a'} ${l}`; };
 
 export const STAGE_NAMES = ['Partenza', '1 mese di spese', '3 mesi di spese'];
 
@@ -46,8 +49,28 @@ export function statusText(s) {
     case 'onTrack': return { text: 'In linea', tone: 'good' };
     case 'behind': return { text: `Servono ${formatMoney(s.needed)} al mese`, tone: 'mid' };
     case 'late': return { text: `Scadenza passata · mancano ${formatMoney(s.missing)}`, tone: 'bad' };
-    case 'arrive': return { text: `Con ${formatMoney(s.quota)} al mese arrivi a ${monthLabel(s.month)}`, tone: 'muted' };
+    case 'arrive': return { text: `Con ${formatMoney(s.quota)} al mese arrivi ${toMonth(s.month)}`, tone: 'muted' };
     case 'stopped': return { text: 'Nessuna quota nel Piano', tone: 'mid' };
     default: return { text: `Da parte ${formatMoney(s.saved)}`, tone: 'muted' };
   }
 }
+
+// Dettaglio obiettivo: riga sotto la barra e frase sotto lo stato.
+// s = goalStatus(...); deadline = mese assoluto o null; from = primo mese con quota (nextQuotaMonth) o null.
+export function goalDetailText(s, { deadline = null, from = null, now }) {
+  const cur = monthIndex(now.year, now.month);
+  const left = deadline != null && deadline >= cur ? monthsBetween(cur, deadline) : 0;
+  const missing = s.missing > 0 ? `Mancano ${formatMoney(s.missing)}${left ? ` · ${left} ${left === 1 ? 'mese' : 'mesi'}` : ''}` : '';
+  const arr = s.quota > 0 && s.missing > 0 && from != null ? arrivalMonth(s.missing, s.quota, from) : null;
+  let line = '';
+  if (s.kind === 'onTrack' && arr != null) line = `Con ${formatMoney(s.quota)} al mese ci arrivi ${toMonth(arr)}.`;
+  else if (s.kind === 'behind') line = arr != null
+    ? `Con ${formatMoney(s.quota)} al mese arrivi ${toMonth(arr)}: per la scadenza servono ${formatMoney(s.needed)} al mese.`
+    : `Per la scadenza servono ${formatMoney(s.needed)} al mese: tocca un mese o Modifica.`;
+  else if (s.kind === 'stopped') line = 'Nessuna quota nel Piano: rimettila con Modifica, al passo «al mese».';
+  else if (s.kind === 'late') line = 'Puoi spostare la scadenza con Modifica.';
+  else if (s.kind === 'open') line = s.quota ? `${formatMoney(s.quota)} al mese, senza una cifra da raggiungere.` : '';
+  return { missing, line };
+}
+
+export const CURRENT_MONTH_LOCKED = 'Dal 16 la quota di questo mese non si cambia più: cambia quella dei mesi dopo.';
