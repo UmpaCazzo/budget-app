@@ -1,5 +1,5 @@
 /* Impianto della pagina e stili delle schermate. Solo token (--c-*, --r-*, --font): colori nelle pelli
-   (css/skins/), componenti comuni in css/components.css. Le schermate attuali si adeguano in U1b. */
+   (css/skins/), componenti comuni in css/components.css. */
 
 * { box-sizing: border-box; }
 
@@ -23,6 +23,8 @@ main {
 }
 .page-head { width: 100%; max-width: 900px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 20px) 16px 0; }
 .screen-title { margin: 0; font-size: 28px; font-weight: 800; }
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.title-action:empty { display: none; }
 .page-bar { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: 4px; }
 .page-bar:has(.page-back[hidden]):has(.page-action:empty) { display: none; }
 .page-back { gap: 2px; text-decoration: none; }
@@ -43,23 +45,8 @@ a { color: var(--c-sel); }
 .muted { color: var(--c-muted); }
 .small { font-size: 0.85rem; }
 
-/* --- Stile delle schermate B2–B3 ricollegato ai token (si rifà in U1b) --- */
-.card { background: var(--c-surface); border-radius: var(--r-group); padding: 16px; }
-h2 { font-size: 1.1rem; font-weight: 800; margin: 0 0 8px; }
-h3 { font-size: 0.95rem; margin: 12px 0 4px; color: var(--c-muted); }
-.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.grow { flex: 1 1 9rem; min-width: 0; }
-.list { list-style: none; margin: 0 0 8px; padding: 0; }
-.list > li { padding: 10px 0; border-bottom: 1px solid var(--c-line); }
-.list > li:last-child { border-bottom: 0; }
-.list button { min-height: 36px; padding: 4px 10px; font-size: 0.85rem; }
-.amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Moduli dal basso (form.js: Conti, Categorie, Dettagli) e piccoli aiuti di testo */
 .tag { font-size: 0.75rem; font-weight: 600; color: var(--c-chip-text); background: var(--c-chip-bg); border-radius: var(--r-chip); padding: 2px 8px; }
-main :not(.seg) > button:not([class]), main button.primary, main button.icon, main button.small {
-  min-height: 40px; padding: 6px 12px; border: 2px solid var(--c-ghost); border-radius: var(--r-btn);
-  background: transparent; color: var(--c-text); font-weight: 700;
-}
-main button.primary { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent); }
 .form { display: grid; gap: 6px; }
 .form label { font-size: 0.85rem; font-weight: 700; color: var(--c-muted); margin-top: 4px; }
 .form input, .form select { width: 100%; min-height: 44px; padding: 8px 12px; border: 2px solid var(--c-line); border-radius: var(--r-btn); background: var(--c-surface); }
@@ -68,18 +55,9 @@ main button.primary { background: var(--c-accent); border-color: var(--c-accent)
 .form .actions { display: flex; gap: 8px; margin-top: 8px; }
 .months-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 8px; }
 .error { color: var(--c-bad); margin: 0; font-weight: 700; }
-details > summary { cursor: pointer; }
-
-.right { text-align: right; }
-.ok { color: var(--c-good); }
 .bad { color: var(--c-bad); }
 .check { display: flex; align-items: center; gap: 8px; color: var(--c-text) !important; }
 .check input { width: auto !important; min-height: 0 !important; }
-.money-in { width: 7rem; padding: 6px; border: 2px solid var(--c-line); border-radius: var(--r-btn); background: var(--c-surface); text-align: right; }
-.month-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 6px; padding: 8px 0; }
-.month-grid label { display: grid; font-size: 0.8rem; color: var(--c-muted); }
-.month-grid input { padding: 6px; border: 2px solid var(--c-line); border-radius: var(--r-btn); background: var(--c-surface); text-align: right; }
-.month-grid .actions { grid-column: 1 / -1; display: flex; gap: 8px; }
 
 /* Piano (U1c): panoramica, Dettagli dell'anno, Sistema */
 .year-switch { display: flex; align-items: center; background: var(--c-surface); border-radius: var(--r-btn); }

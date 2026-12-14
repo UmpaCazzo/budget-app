@@ -14,7 +14,7 @@ import { renderPreview } from './more/previewScreen.js';
 
 function placeholder(text) {
   return (el) => {
-    el.insertAdjacentHTML('beforeend', `<div class="card"><p class="muted">${text}</p></div>`);
+    el.insertAdjacentHTML('beforeend', `<div class="panel panel--pad"><p class="muted">${text}</p></div>`);
   };
 }
 
@@ -41,8 +41,8 @@ async function renderSettings(el) {
   const counts = Object.entries(backup.data).map(([name, rows]) => `<li>${esc(name)}: ${rows.length}</li>`).join('');
   el.insertAdjacentHTML('beforeend', `
     <section class="field"><label id="mode-label">Aspetto</label></section>
-    <div class="card">
-      <h2>Database</h2>
+    <div class="panel panel--pad">
+      <strong>Database</strong>
       <p class="muted">Versione schema ${backup.schemaVersion}. I dati restano solo su questo dispositivo.</p>
       <ul>${counts}</ul>
     </div>`);

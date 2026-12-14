@@ -38,7 +38,7 @@ async function start() {
     await openDb();
     await seedDefaultCategories();
   } catch (err) {
-    screenEl.innerHTML = `<div class="card"><strong>Impossibile aprire il database.</strong><p class="muted">${err.message}</p></div>`;
+    screenEl.innerHTML = `<div class="panel panel--pad"><strong>Impossibile aprire il database.</strong><p class="muted">${err.message}</p></div>`;
     return;
   }
   window.addEventListener('hashchange', route);

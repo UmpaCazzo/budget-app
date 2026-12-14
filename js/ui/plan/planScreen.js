@@ -4,7 +4,7 @@
 
 import { esc, formatMoney } from '../components/dom.js';
 import { ICONS } from '../components/icons.js';
-import { setPageActionEl } from '../components/pageHead.js';
+import { setTitleAction } from '../components/pageHead.js';
 import { getActiveYear, setActiveYear, loadPlan, hasPlan, copyPlan } from '../../logic/plan.js';
 import { planOverview, warnTitle, perMonth } from '../../logic/planOverview.js';
 import { sum } from '../../logic/planMath.js';
@@ -71,7 +71,7 @@ export async function renderPlan(el) {
   const warn = full && warnTitle(p.calc.alerts);
 
   const refresh = async () => { const y = window.scrollY; el.innerHTML = ''; await renderPlan(el); window.scrollTo(0, y); };
-  setPageActionEl(yearControl(year, async (y) => { await setActiveYear(y); el.innerHTML = ''; await renderPlan(el); }));
+  setTitleAction(yearControl(year, async (y) => { await setActiveYear(y); el.innerHTML = ''; await renderPlan(el); }));
 
   el.insertAdjacentHTML('beforeend', `
     <div class="plan-hero">

@@ -1,4 +1,5 @@
-// Testata delle schermate (tela U0d): "‹ Voce madre" a sinistra, tasto d'azione a destra, titolo sotto.
+// Testata delle schermate (tela U0d): "‹ Voce madre" a sinistra, tasto d'azione a destra, titolo sotto
+// (con un eventuale controllo sulla stessa riga del titolo).
 // app.js la prepara a ogni cambio di schermata; la schermata può aggiungere il tasto d'azione.
 
 import { esc } from './dom.js';
@@ -17,6 +18,7 @@ export function setPageHead({ title, back }) {
     b.innerHTML = `<span class="page-back-chev">${ICONS.chevron}</span>${esc(back.label)}`;
   }
   actionEl().replaceChildren();
+  document.getElementById('title-action').replaceChildren();
 }
 
 // Tasto d'azione in alto a destra (es. "+ Conto").
@@ -35,7 +37,7 @@ export function setPageTitle(title) {
   document.getElementById('screen-title').textContent = title;
 }
 
-// Controllo libero al posto del tasto d'azione (es. "‹ 2027 ›" nel Piano).
-export function setPageActionEl(node) {
-  actionEl().replaceChildren(node);
+// Controllo sulla riga del titolo, a destra (es. "‹ 2027 ›" nel Piano, U1e).
+export function setTitleAction(node) {
+  document.getElementById('title-action').replaceChildren(node);
 }
