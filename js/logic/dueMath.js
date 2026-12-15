@@ -117,6 +117,17 @@ export function realSaved(fund, dues = [], txs = [], { before = null } = {}) {
   return (fund.startAmount || 0) + paid + used;
 }
 
+// Versato in un fondo mese per mese (griglia del Dettaglio obiettivo): Map 'aaaa-mm' → centesimi versati (positivi),
+// versamenti in più compresi; contano solo le scadenze fatte, nel mese a cui appartengono.
+export function paidByMonth(fundId, dues = []) {
+  const out = new Map();
+  for (const d of dues) {
+    if (d.status !== 'paid' || fundOf(d) !== fundId) continue;
+    out.set(d.period, (out.get(d.period) || 0) - (d.paidAmount ?? d.expectedAmount));
+  }
+  return out;
+}
+
 // Libero accumulato = 0 alla prima apertura di E ora? (mese start, contato per intero) + libero reale di ogni
 // mese finito da allora (anche negli anni dopo) + versamenti in più del mese in corso (il libero scende subito).
 // plans: anno → { items, budgets } del Piano; dues, txs: tutti. → { free, monthFree: [mesi finiti], extras }

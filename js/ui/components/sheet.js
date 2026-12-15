@@ -1,11 +1,13 @@
 // Pannello dal basso (componente 10): fondo scuro, maniglia, titolo, Chiudi.
 // Si chiude con Chiudi, Esc, tocco sul fondo o cambio di schermata (hashchange);
-// il focus torna dove era, salvo dopo un cambio di schermata.
+// il focus torna dove era, salvo dopo un cambio di schermata. Aprendosi chiude il messaggio con Annulla.
 
 import { esc } from './dom.js';
 import { ICONS } from './icons.js';
+import { closeToast } from './toast.js';
 
 export function openSheet({ title, content, onClose }) {
+  closeToast();
   const back = document.createElement('div');
   back.className = 'sheet-backdrop';
   back.innerHTML = `

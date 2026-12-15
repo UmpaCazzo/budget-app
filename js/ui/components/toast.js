@@ -5,6 +5,9 @@ import { esc } from './dom.js';
 
 let current = null;
 
+// Chiude il messaggio aperto (all'apertura di un pannello dal basso, per non coprirlo).
+export const closeToast = () => current?.close();
+
 export function showToast({ text, sub = '', action = 'Annulla', onAction, ms = 5000 }) {
   current?.close();
   const box = document.createElement('div');

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  dueDateIn, addDays, salaryDay, expectedDues, syncDues, groupDues, doneDues, realMonthFree, realSaved,
+  dueDateIn, addDays, salaryDay, expectedDues, syncDues, groupDues, doneDues, realMonthFree, realSaved, paidByMonth,
   extraDue, markPaid, markSkipped, markTodo,
 } from '../js/logic/dueMath.js';
 
@@ -102,4 +102,21 @@ test('da parte reale con «Metti da parte»', () => {
   const txs = [{ fundId: 'cu', amount: -150 * E, date: '2027-03-01' }, { amount: -40 * E, date: '2027-03-01' }];
   assert.equal(realSaved(fund, dues, txs), (1000 + 200 + 100 - 150) * E);
   assert.equal(realSaved(fund, dues, txs, { before: '2027-03-01' }), 1100 * E);
+});
+
+test('paidByMonth: versato per mese, solo fatte, versamenti in più compresi', () => {
+  const E = 100;
+  const dues = [
+    { period: '2027-01', sourceType: 'fund', sourceId: 'v', expectedAmount: -100 * E, status: 'paid', paidAmount: -90 * E },
+    { period: '2027-02', sourceType: 'fund', sourceId: 'v', expectedAmount: -100 * E, status: 'skipped' },
+    { period: '2027-03', sourceType: 'fund', sourceId: 'v', expectedAmount: -100 * E, status: 'todo' },
+    { period: '2027-03', sourceType: 'extra', sourceId: 'x', fundId: 'v', expectedAmount: -50 * E, status: 'paid', paidAmount: -50 * E },
+    { period: '2027-01', sourceType: 'fund', sourceId: 'c', expectedAmount: -100 * E, status: 'paid' },
+    { period: '2027-01', sourceType: 'fixed', sourceId: 'luce', expectedAmount: -68 * E, status: 'paid' },
+  ];
+  const m = paidByMonth('v', dues);
+  assert.equal(m.get('2027-01'), 90 * E);
+  assert.equal(m.get('2027-02'), undefined);
+  assert.equal(m.get('2027-03'), 50 * E);
+  assert.equal(paidByMonth('c', dues).get('2027-01'), 100 * E);
 });

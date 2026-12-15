@@ -1,5 +1,5 @@
-// E ora? (tele «B5a · E ora?», «Tutto in ordine», «Libero sotto zero»): libero accumulato, schede da fare
-// a scorrimento, «Più avanti nel mese», link a «N fatte». Barra del gioco, «Ti restano» e «Per categoria»: dopo.
+// E ora? (tela «B5a3 · E ora? come U0b», con «Tutto in ordine» e «Libero sotto zero»): schede da fare
+// a scorrimento, libero accumulato, «Più avanti nel mese», link a «N fatte». Barra del gioco: T2; «Per categoria»: B5a3b.
 
 import { esc, formatMoney } from '../components/dom.js';
 import { showToast } from '../components/toast.js';
@@ -18,7 +18,7 @@ function freeHtml(free) {
       <span class="now-free-body">
         <span class="now-free-label">Libero accumulato</span>
         <span class="now-free-value${bad ? ' bad' : ''}">${formatMoney(free)}</span>
-        <span class="muted small">${bad ? 'Hai speso più del previsto da quando usi l\'app' : 'da quando usi l\'app, oltre al già da parte'}</span>
+        <span class="muted small">${bad ? 'Hai speso più del previsto da quando usi l\'app' : 'avanzato nei mesi precedenti'}</span>
       </span>
       ${can ? '<span class="now-free-link">Metti da parte ›</span>' : ''}
     </a>`;
@@ -64,11 +64,11 @@ export async function renderNow(el) {
   const cards = groups.cards;
   const firstNow = cards.findIndex((d) => d.dueDate >= ctx.today);
   el.insertAdjacentHTML('beforeend', `
-    ${freeHtml(ctx.free)}
     <div class="section-row"><h2 class="section-title">Da fare${cards.length ? ` · ${cards.length}` : ''}</h2>
       ${cards.length > 1 ? `<span class="dots" aria-hidden="true">${cards.map((_, k) => `<span${k ? '' : ' class="on"'}></span>`).join('')}</span>` : ''}</div>
     ${cards.length ? `<div class="now-cards" aria-label="Cose da fare">${cards.map((d, k) => cardHtml(d, k, ctx, firstNow)).join('')}</div>`
     : emptyHtml(groups.later[0], ctx)}
+    ${freeHtml(ctx.free)}
     <div class="section-row">${groups.later.length ? '<h2 class="section-title">Più avanti nel mese</h2>' : '<span></span>'}
       ${done.length ? `<a class="btn btn--text now-done-link" href="#/fatte">${done.length} ${done.length === 1 ? 'fatta' : 'fatte'} ✓</a>` : ''}</div>
     ${groups.later.length ? `<div class="panel">${groups.later.map((d) => `

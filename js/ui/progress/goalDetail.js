@@ -1,5 +1,5 @@
 // Progressi · Dettaglio obiettivo (tela B4, DettaglioObiettivo): da parte e barra, stato, quote dell'anno
-// in griglia 6×2 con anno a scelta (pieno = messo da parte, bordo = questo mese); tocco su un mese →
+// in griglia 6×2 con anno a scelta (pieno = versamento segnato in quel mese, bordo = questo mese); tocco su un mese →
 // cambia la quota di quel mese. In alto «Modifica» apre il modulo sul riepilogo.
 
 import { esc, formatMoney, centsToInput, parseMoney } from '../components/dom.js';
@@ -15,7 +15,8 @@ import { statusText, goalDetailText, CURRENT_MONTH_LOCKED } from '../../logic/go
 import { typeLabel } from '../../logic/goalWizard.js';
 import { MONTHS } from '../../logic/planMath.js';
 import { openGoalWizard } from './goalWizard.js';
-import { loadRealSaved } from '../../logic/dues.js';
+import { loadRealSaved, loadPaidByMonth } from '../../logic/dues.js';
+import { periodOf } from '../../logic/dueMath.js';
 
 let shownYear = null;   // anno della griglia, finché si resta sullo stesso obiettivo
 let shownId = null;
@@ -42,6 +43,7 @@ export async function renderGoalDetail(el, id) {
   const plans = await plansOf(fund.id);
   const deadline = deadlineIndex(fund);
   const saved = (await loadRealSaved([fund])).get(fund.id);
+  const paid = await loadPaidByMonth(fund.id);
   const status = goalStatus({ target: fund.targetAmount, deadline, saved, plans, now });
   const st = statusText(status);
   const from = nextQuotaMonth(plans, now);
@@ -70,7 +72,7 @@ export async function renderGoalDetail(el, id) {
     const v = quotaAt(plans, i);
     const editable = !fund.archived && i >= first && (deadline == null || i <= deadline);
     const locked = !fund.archived && i === cur && i < first;
-    const cls = `q-cell${i < cur && v ? ' q-cell--full' : ''}${i === cur ? ' q-cell--now' : ''}${!editable ? ' q-cell--off' : ''}`;
+    const cls = `q-cell${paid.get(periodOf(shownYear, m + 1)) > 0 ? ' q-cell--full' : ''}${i === cur ? ' q-cell--now' : ''}${!editable ? ' q-cell--off' : ''}`;
     const inner = `<span class="q-cell-m">${label}</span><span class="q-cell-v">${v ? Math.round(v / 100) : '–'}</span>`;
     const aria = `${cap(monthLabel(i))}: ${v ? formatMoney(v) : 'nessuna quota'}`;
     return editable || locked
@@ -87,12 +89,11 @@ export async function renderGoalDetail(el, id) {
       ${txt.missing ? `<span class="muted small">${esc(txt.missing)}</span>` : ''}
       <span><span class="tag goal-${st.tone}">${esc(st.text)}</span></span>
       ${txt.line ? `<span class="small">${esc(txt.line)}</span>` : ''}
-      <span class="muted small">Da parte previsto: diventa reale quando segni i versamenti in E ora?</span>
     </section>
     <div class="section-row"><h2 class="section-title">Quote nel Piano</h2><span data-year></span></div>
     <div class="panel panel--pad">
       <div class="q-grid">${cells.join('')}</div>
-      <p class="muted small q-legend">Pieno = messo da parte · bordo = questo mese${fund.archived ? '' : ' · tocca un mese per cambiarne la quota'}</p>
+      <p class="muted small q-legend">Pieno = versamento segnato · bordo = questo mese${fund.archived ? '' : ' · tocca un mese per cambiarne la quota'}</p>
     </div>`);
   el.querySelector('[data-year]').replaceWith(createYearSwitch(shownYear, (y) => { shownYear = y; rerender(); }, { min: minY, max: maxY }));
 

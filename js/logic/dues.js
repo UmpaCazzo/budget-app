@@ -6,7 +6,7 @@ import { listFixedItems, listVariableBudgets } from './plan.js';
 import { listFunds, listFundPlans } from './goals.js';
 import {
   periodOf, isoDate, expectedDues, syncDues, groupDues, doneDues, markPaid, markSkipped, markTodo,
-  extraDue, realSaved, freeSince,
+  extraDue, realSaved, freeSince, paidByMonth,
 } from './dueMath.js';
 
 // Oggi come 'aaaa-mm-gg' (ora del telefono, non UTC).
@@ -96,6 +96,11 @@ export const removeDue = (due) => remove('dues', due.id);
 export async function loadRealSaved(funds) {
   const [dues, txs] = await Promise.all([getAll('dues'), getAllByIndex('transactions', 'fundId', IDBKeyRange.lowerBound(''))]);
   return new Map(funds.map((f) => [f.id, realSaved(f, dues, txs)]));
+}
+
+// Versato in un fondo mese per mese (Dettaglio obiettivo).
+export async function loadPaidByMonth(fundId) {
+  return paidByMonth(fundId, await getAll('dues'));
 }
 
 // Libero accumulato di oggi (Progressi, «Metti da parte»).
