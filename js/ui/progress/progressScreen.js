@@ -1,5 +1,5 @@
 // Progressi (tela B4): prima volta → proposta del cuscinetto; poi cuscinetto a tappe e obiettivi secondari.
-// Fino a B5 «da parte» è previsto: già da parte + quote dei mesi passati.
+// «Da parte» reale: già da parte + versamenti fatti in E ora? − usi. #/progressi/metti apre «Metti da parte».
 
 import { esc, formatMoney, parseMoney, centsToInput } from '../components/dom.js';
 import { ICONS } from '../components/icons.js';
@@ -9,11 +9,13 @@ import { setPageAction } from '../components/pageHead.js';
 import { loadPlan } from '../../logic/plan.js';
 import { planOverview } from '../../logic/planOverview.js';
 import { today, createCushion, plansOf, deadlineIndex, listFunds, restoreFund, changeQuota } from '../../logic/goals.js';
-import { monthlySpending, cushionStages, cushionProgress, cushionQuota, savedSoFar, goalStatus, nextQuotaMonth, quotaAt } from '../../logic/goalMath.js';
+import { monthlySpending, cushionStages, cushionProgress, cushionQuota, goalStatus, nextQuotaMonth, quotaAt } from '../../logic/goalMath.js';
 import { STAGE_NAMES, proposalSub, statusText } from '../../logic/goalText.js';
 import { startNote } from '../../logic/goalWizard.js';
 import { openGoalWizard } from './goalWizard.js';
 import { openBasis, openMoreCushion } from './cushionViews.js';
+import { openSetAside } from './setAsideSheet.js';
+import { loadRealSaved } from '../../logic/dues.js';
 
 const PROPOSAL_PCT = 50;
 
@@ -92,7 +94,8 @@ function renderOffer(el, ctx, refresh) {
 async function renderWithCushion(el, ctx, refresh) {
   const { cushion, stages, now, p } = ctx;
   const plans = await plansOf(cushion.id);
-  const saved = savedSoFar(cushion.startAmount, plans, now);
+  const real = await loadRealSaved(p.funds);
+  const saved = real.get(cushion.id);
   const pr = cushionProgress(saved, stages);
   const next = nextQuotaMonth(plans, now);
   const quota = next == null ? 0 : quotaAt(plans, next);
@@ -105,12 +108,16 @@ async function renderWithCushion(el, ctx, refresh) {
           <span class="progress-head"><span><span class="cushion-saved">${formatMoney(saved)}</span> di ${formatMoney(pr.target)}</span><span>${STAGE_NAMES[pr.stage - 1]}</span></span>
           <span class="progress-bar"><span style="width:${pr.pct}%"></span></span>
         </span>
-        <span class="muted small">${quota ? `${formatMoney(quota)} al mese${cushion.quotaPct ? ` (${cushion.quotaPct}% del libero)` : ''} · tocca per cambiare · ` : ''}da parte previsto: diventa reale quando segni i versamenti in E ora?</span>
+        <span class="muted small">${quota ? `${formatMoney(quota)} al mese${cushion.quotaPct ? ` (${cushion.quotaPct}% del libero)` : ''} · tocca per cambiare` : 'Nessuna quota · tocca per metterla'}</span>
       </button>
       ${stagesHtml(stages, saved)}
       <button type="button" class="btn btn--text offer-link" data-basis>Su cosa si basa?</button>
     </section>
+    <button type="button" class="btn btn--ghost btn--block" data-aside>Metti da parte</button>
     <h2 class="section-title">Obiettivi secondari</h2>`);
+  const aside = () => openSetAside({ funds: p.funds, real, stages: ctx.stages, onDone: refresh });
+  el.querySelector('[data-aside]').addEventListener('click', aside);
+  if (ctx.arg === 'metti') { history.replaceState(null, '', '#/progressi'); aside(); }
   el.querySelector('[data-basis]').addEventListener('click', () => openBasis({ monthSpend: ctx.monthSpend, pct: cushion.quotaPct, freeMonth: ctx.freeMonth }));
   el.querySelector('[data-cushion]').addEventListener('click', () => openMoreCushion({
     freeMonth: ctx.freeMonth, pct: cushion.quotaPct || 50, note: startNote(now), saveLabel: 'Salva',
@@ -131,7 +138,7 @@ async function renderWithCushion(el, ctx, refresh) {
   const rows = [];
   for (const g of goals) {
     const gp = await plansOf(g.id);
-    const gSaved = savedSoFar(g.startAmount, gp, now);
+    const gSaved = real.get(g.id);
     const st = statusText(goalStatus({ target: g.targetAmount, deadline: deadlineIndex(g), saved: gSaved, plans: gp, now }));
     const pct = g.targetAmount ? Math.min(100, Math.floor((gSaved / g.targetAmount) * 100)) : 0;
     rows.push(`
@@ -169,7 +176,7 @@ async function renderArchived(el, refresh) {
   });
 }
 
-export async function renderProgress(el) {
+export async function renderProgress(el, arg = '') {
   const now = today();
   const p = await loadPlan(now.year);
   const usable = new Set(p.categories.filter((c) => !c.archived).map((c) => c.id));
@@ -178,7 +185,7 @@ export async function renderProgress(el) {
     budgets: p.budgets.filter((b) => usable.has(b.categoryId)),
   });
   const ctx = {
-    now, p, monthSpend,
+    now, p, monthSpend, arg,
     freeMonth: planOverview(p.calc).freeBeforeMonth,
     stages: cushionStages(monthSpend),
     cushion: p.funds.find((f) => f.kind === 'cushion'),

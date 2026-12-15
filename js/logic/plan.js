@@ -1,7 +1,6 @@
 // Piano annuale: anno attivo, impostazioni del piano, voci fisse, budget variabili, copia anno.
 
 import { getAll, getAllByIndex, put, write, getSetting, setSetting, newId } from '../db/db.js';
-import { listAccounts } from './accounts.js';
 import { computePlan } from './planMath.js';
 import { copyFundPlans, listFunds } from './goals.js';
 import { planSavings } from './goalMath.js';
@@ -12,18 +11,26 @@ export async function getActiveYear() {
 
 export const setActiveYear = (year) => setSetting('activeYear', year);
 
-// Impostazioni per anno: startBalance (null = calcolato dai conti).
+// Impostazioni per anno: startBalance = saldo al 1° gennaio, scritto a mano (DECISIONI § B5).
+// Fino a B5 poteva essere null (= dai conti): la prima volta si copia il valore calcolato dai vecchi conti,
+// una sola volta per tutta l'app; dopo, null vale 0.
 export async function getPlanSettings(year) {
-  return { startBalance: null, ...(await getSetting(`plan.${year}`, {})) };
+  const settings = { startBalance: null, ...(await getSetting(`plan.${year}`, {})) };
+  if (settings.startBalance == null && !(await getSetting('startFromAccountsCopied', false))) {
+    settings.startBalance = await balanceAtYearStart(year);
+    await setSetting(`plan.${year}`, settings);
+    await setSetting('startFromAccountsCopied', true);
+  }
+  return settings;
 }
 
 export async function savePlanSettings(year, settings) {
   await setSetting(`plan.${year}`, settings);
 }
 
-// Saldo dei conti attivi al 1° gennaio: saldo iniziale + movimenti precedenti all'anno.
-export async function balanceAtYearStart(year) {
-  const accounts = await listAccounts();
+// Saldo dei vecchi conti attivi al 1° gennaio (solo per la copia sopra): saldo iniziale + movimenti prima dell'anno.
+async function balanceAtYearStart(year) {
+  const accounts = (await getAll('accounts')).filter((a) => !a.archived);
   const before = `${year}-01-01`;
   let total = 0;
   for (const a of accounts) {
@@ -58,7 +65,6 @@ export async function saveFixedItem(data, category) {
     amount: category.type === 'income' ? abs : -abs,
     startMonth: Number(data.startMonth) || 1,
     dueDay,
-    accountId: data.accountId || null,
   });
 }
 
@@ -88,8 +94,7 @@ export async function loadPlan(year) {
   const [items, budgets, categories, settings, saved] = await Promise.all([
     listFixedItems(year), listVariableBudgets(year), getAll('categories'), getPlanSettings(year), loadSavings(year),
   ]);
-  const computedStart = await balanceAtYearStart(year);
-  const startBalance = settings.startBalance ?? computedStart;
+  const startBalance = settings.startBalance || 0;
   const active = categories.filter((c) => !c.archived);
   const usable = new Set(active.map((c) => c.id));
   const calc = computePlan({
@@ -97,11 +102,11 @@ export async function loadPlan(year) {
     budgets: budgets.filter((b) => usable.has(b.categoryId)),
     categories, startBalance, savings: saved.savings, setAsideStart: saved.setAsideStart, asideSavings: saved.asideSavings,
   });
-  return { year, items, budgets, categories, settings, computedStart, startBalance, funds: saved.funds, calc };
+  return { year, items, budgets, categories, settings, startBalance, funds: saved.funds, calc };
 }
 
 // ---- Nuovo anno: copia voci fisse, budget variabili e quote di cuscinetto e obiettivi senza scadenza
-// (il saldo iniziale si ricalcola) ----
+// (il saldo al 1° gennaio si scrive a mano) ----
 
 export async function hasPlan(year) {
   const [items, budgets] = await Promise.all([listFixedItems(year), listVariableBudgets(year)]);

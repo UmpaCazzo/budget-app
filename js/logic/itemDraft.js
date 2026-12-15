@@ -3,7 +3,7 @@
 
 const norm = (s) => String(s || '').trim().toLowerCase();
 
-// Restano sempre importo, stimato, giorno e conto. Il nome resta se l'ha scritto l'utente
+// Restano sempre importo, stimato e giorno. Il nome resta se l'ha scritto l'utente
 // (non vuoto e diverso dal nome della vecchia categoria), altrimenti prende quello nuovo.
 // Frequenza e mesi restano solo se la categoria non cambia: altrimenti valgono le proposte.
 export function keepOnCategoryChange({ draft, oldCategory, newCategory }) {
@@ -13,7 +13,6 @@ export function keepOnCategoryChange({ draft, oldCategory, newCategory }) {
     amount: draft.amount || 0,
     estimated: !!draft.estimated,
     dueDay: draft.dueDay,
-    accountId: draft.accountId ?? '',
   };
   if (oldCategory && newCategory && oldCategory.id === newCategory.id) {
     Object.assign(kept, { frequency: draft.frequency, startMonth: draft.startMonth, months: draft.months });

@@ -5,11 +5,11 @@ import { keepOnCategoryChange } from '../js/logic/itemDraft.js';
 
 const gym = { id: 'a', name: 'Palestra' };
 const stream = { id: 'b', name: 'Streaming e app' };
-const draft = { name: 'Piscina', amount: 3300, estimated: true, dueDay: 5, accountId: 'c1', frequency: 'monthly', startMonth: 1, months: [] };
+const draft = { name: 'Piscina', amount: 3300, estimated: true, dueDay: 5, frequency: 'monthly', startMonth: 1, months: [] };
 
 test('cambia categoria: restano importo, stimato, giorno, conto e il nome scritto', () => {
   const k = keepOnCategoryChange({ draft, oldCategory: gym, newCategory: stream });
-  assert.deepEqual(k, { name: 'Piscina', amount: 3300, estimated: true, dueDay: 5, accountId: 'c1' });
+  assert.deepEqual(k, { name: 'Piscina', amount: 3300, estimated: true, dueDay: 5 });
 });
 
 test('cambia categoria: nome uguale alla vecchia categoria o vuoto → nome della nuova', () => {

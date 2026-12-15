@@ -5,7 +5,6 @@ import { esc } from './components/dom.js';
 import { ICONS } from './components/icons.js';
 import { createSeg } from './components/controls.js';
 import { MODES, getModeChoice, setModeChoice } from '../themes/mode.js';
-import { renderAccounts } from './accounts/accountsScreen.js';
 import { renderCategories } from './categories/categoriesScreen.js';
 import { renderPlan } from './plan/planScreen.js';
 import { renderDetails } from './plan/detailsScreen.js';
@@ -13,6 +12,8 @@ import { renderIncome, renderFixed, renderVariable } from './plan/planParts.js';
 import { renderPreview } from './more/previewScreen.js';
 import { renderProgress } from './progress/progressScreen.js';
 import { renderGoalDetail } from './progress/goalDetail.js';
+import { renderNow } from './now/nowScreen.js';
+import { renderDone } from './now/doneScreen.js';
 
 function placeholder(text) {
   return (el) => {
@@ -21,7 +22,6 @@ function placeholder(text) {
 }
 
 const MORE_LINKS = [
-  ['conti', 'Conti', 'Saldi e conti'],
   ['categorie', 'Categorie', 'Gruppi e categorie'],
   ['movimenti', 'Movimenti', 'In arrivo'],
   ['analisi', 'Analisi', 'In arrivo'],
@@ -54,7 +54,8 @@ async function renderSettings(el) {
 }
 
 export const SCREENS = [
-  { id: 'mese', label: 'E ora?', icon: 'now', nav: true, render: placeholder('Scadenze e spese del mese: in arrivo (B5).') },
+  { id: 'mese', label: 'E ora?', icon: 'now', nav: true, render: renderNow },
+  { id: 'fatte', label: 'Fatte', parent: 'mese', render: renderDone },
   { id: 'piano', label: 'Piano', icon: 'plan', nav: true, render: renderPlan },
   { id: 'progressi', label: 'Progressi', icon: 'flag', nav: true, render: renderProgress },
   { id: 'altro', label: 'Altro', icon: 'more', nav: true, render: renderMore },
@@ -67,7 +68,6 @@ export const SCREENS = [
   { id: 'analisi', label: 'Analisi', parent: 'altro', render: placeholder('Previsto vs reale: in arrivo.') },
   { id: 'import', label: 'Import', parent: 'altro', render: placeholder('Import estratto conto: in arrivo.') },
   { id: 'impostazioni', label: 'Impostazioni', parent: 'altro', render: renderSettings },
-  { id: 'conti', label: 'Conti', parent: 'altro', render: renderAccounts },
   { id: 'categorie', label: 'Categorie', parent: 'altro', render: renderCategories },
   { id: 'componenti', label: 'Componenti', parent: 'altro', render: renderPreview },
 ];

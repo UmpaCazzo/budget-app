@@ -139,3 +139,37 @@ export function markPaid(due, amount, dateIso) {
 }
 export const markSkipped = (due) => { const { paidAmount, paidDate, ...rest } = due; return { ...rest, status: 'skipped' }; };
 export const markTodo = (due) => { const { paidAmount, paidDate, ...rest } = due; return { ...rest, status: 'todo' }; };
+
+// Già da parte reale in una data (esclusa): somma dei fondi.
+export const setAsideAt = (funds, dues, txs, before) => funds.reduce((s, f) => s + realSaved(f, dues, txs, { before }), 0);
+
+// Libero accumulato dell'anno, da archivi già letti. items, budgets: del Piano dell'anno (voci usabili);
+// funds: attivi; dues, txs: tutti. → { free, monthFree: [libero reale dei mesi finiti], extras }
+export function yearFree({ year, month, startBalance = 0, funds = [], items = [], budgets = [], dues = [], txs = [] }) {
+  const monthFree = [];
+  for (let m = 1; m < month; m++) {
+    const period = periodOf(year, m);
+    monthFree.push(realMonthFree({
+      month: m, items, budgets,
+      dues: dues.filter((d) => d.period === period),
+      txs: txs.filter((t) => t.date?.startsWith(period)),
+    }));
+  }
+  const current = periodOf(year, month);
+  const extras = dues.filter((d) => d.sourceType === 'extra' && d.period === current && d.status === 'paid')
+    .reduce((s, d) => s + (d.paidAmount ?? d.expectedAmount), 0);
+  const setAsideStart = setAsideAt(funds, dues, txs, `${year}-01-01`);
+  return { free: freeAccumulated({ startBalance, setAsideStart, monthFree, currentExtras: extras }), monthFree, extras };
+}
+
+// «Fatte a marzo»: quante scadenze del mese sono segnate e quanto è uscito per le spese fisse.
+export function monthDone(dues, period) {
+  const mine = dues.filter((d) => d.period === period && d.sourceType !== 'extra');
+  const out = mine.filter((d) => d.sourceType === 'fixed' && d.expectedAmount < 0);
+  return {
+    done: mine.filter((d) => d.status !== 'todo').length,
+    total: mine.length,
+    paidOut: -out.filter((d) => d.status === 'paid').reduce((s, d) => s + (d.paidAmount ?? d.expectedAmount), 0),
+    plannedOut: -out.reduce((s, d) => s + d.expectedAmount, 0),
+  };
+}

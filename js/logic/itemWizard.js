@@ -91,15 +91,15 @@ function withProposal(draft, prop) {
 }
 
 // Bozza iniziale: da una voce esistente, oppure nuova con la proposta della categoria.
-export function initialDraft({ item = null, category = null, proposal = null, accountId = '' }) {
+export function initialDraft({ item = null, category = null, proposal = null }) {
   if (item) {
     return {
       name: item.name, amount: Math.abs(item.amount), estimated: !!item.estimated, frequency: item.frequency,
       startMonth: item.startMonth || 1, months: [...(item.months || [])], dueDay: item.dueDay || 1,
-      accountId: item.accountId || '', categoryId: item.categoryId,
+      categoryId: item.categoryId,
     };
   }
-  const base = { name: category?.name || '', amount: 0, estimated: false, frequency: 'monthly', startMonth: 1, months: [], dueDay: 1, accountId, categoryId: category?.id };
+  const base = { name: category?.name || '', amount: 0, estimated: false, frequency: 'monthly', startMonth: 1, months: [], dueDay: 1, categoryId: category?.id };
   return withProposal(base, proposal);
 }
 
@@ -122,6 +122,6 @@ export function draftToItem(draft) {
   return {
     name: String(draft.name).trim(), amount: draft.amount, estimated: !!draft.estimated, frequency: draft.frequency,
     startMonth: custom ? months[0] : Number(draft.startMonth) || 1, months, dueDay: Number(draft.dueDay) || 1,
-    accountId: draft.accountId || '', categoryId: draft.categoryId,
+    categoryId: draft.categoryId,
   };
 }

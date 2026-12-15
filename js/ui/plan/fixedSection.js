@@ -6,7 +6,6 @@ import { ICONS } from '../components/icons.js';
 import { setPageAction } from '../components/pageHead.js';
 import { groupHtml } from '../components/controls.js';
 import { categoryLabel } from '../../themes/themes.js';
-import { listAccounts } from '../../logic/accounts.js';
 import { listFixedItems } from '../../logic/plan.js';
 import { itemReal, itemQuota, listTotals } from '../../logic/itemText.js';
 import { openItemWizard } from './itemWizard.js';
@@ -24,7 +23,6 @@ export async function renderFixedSection(el, p, refresh, kind) {
   const { year, categories } = p;
   const T = TEXT[kind];
   const catById = (id) => categories.find((c) => c.id === id);
-  const accounts = await listAccounts();
   const isKind = (i) => (catById(i.categoryId)?.type === 'income') === (kind === 'income');
   const items = p.items.filter(isKind);
   const archived = (await listFixedItems(year, { includeArchived: true })).filter((i) => i.archived && isKind(i));
@@ -75,7 +73,7 @@ export async function renderFixedSection(el, p, refresh, kind) {
     if (now) open.add(id); else open.delete(id);
   }));
 
-  const wizard = (item = null) => openItemWizard({ kind, p, accounts, item, onDone: refresh });
+  const wizard = (item = null) => openItemWizard({ kind, p, item, onDone: refresh });
   setPageAction({ label: T.button, onClick: () => wizard() });
   el.querySelector('[data-add]')?.addEventListener('click', () => wizard());
   el.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => wizard(all.find((i) => i.id === b.dataset.id))));

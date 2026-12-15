@@ -9,12 +9,13 @@ import { setPageTitle, setPageAction } from '../components/pageHead.js';
 import { showToast } from '../components/toast.js';
 import { listFunds, plansOf, deadlineIndex, setMonthQuota, today } from '../../logic/goals.js';
 import {
-  monthIndex, fromIndex, monthLabel, firstQuotaMonth, savedSoFar, goalStatus, nextQuotaMonth, quotaAt,
+  monthIndex, fromIndex, monthLabel, firstQuotaMonth, goalStatus, nextQuotaMonth, quotaAt,
 } from '../../logic/goalMath.js';
 import { statusText, goalDetailText, CURRENT_MONTH_LOCKED } from '../../logic/goalText.js';
 import { typeLabel } from '../../logic/goalWizard.js';
 import { MONTHS } from '../../logic/planMath.js';
 import { openGoalWizard } from './goalWizard.js';
+import { loadRealSaved } from '../../logic/dues.js';
 
 let shownYear = null;   // anno della griglia, finché si resta sullo stesso obiettivo
 let shownId = null;
@@ -40,7 +41,7 @@ export async function renderGoalDetail(el, id) {
   const first = firstQuotaMonth(now);
   const plans = await plansOf(fund.id);
   const deadline = deadlineIndex(fund);
-  const saved = savedSoFar(fund.startAmount, plans, now);
+  const saved = (await loadRealSaved([fund])).get(fund.id);
   const status = goalStatus({ target: fund.targetAmount, deadline, saved, plans, now });
   const st = statusText(status);
   const from = nextQuotaMonth(plans, now);

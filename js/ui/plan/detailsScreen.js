@@ -1,4 +1,4 @@
-// Dettagli dell'anno (tela U1c): saldo al 1° gennaio (dai conti o a mano), saldo previsto al 31/12,
+// Dettagli dell'anno (tela U1c): saldo al 1° gennaio (a mano), saldo previsto al 31/12,
 // impegnato, griglia per gruppi apribili con Mesi / Trimestri / Anno.
 
 import { esc, formatMoney } from '../components/dom.js';
@@ -50,13 +50,12 @@ export async function renderDetails(el) {
   const p = await loadPlan(year);
   setPageTitle(`Dettagli del ${year}`);
   const rerender = async () => { const y = window.scrollY; el.innerHTML = ''; await renderDetails(el); window.scrollTo(0, y); };
-  const manual = p.settings.startBalance != null;
 
   el.insertAdjacentHTML('beforeend', `
     <div class="panel">
       <div class="item">
         <span class="item-body"><span class="item-title">Saldo al 1° gennaio</span>
-          <span><span class="tag">${manual ? 'a mano' : 'dai conti'}</span></span></span>
+          <span class="item-sub">Quello che vedi in banca il 1° gennaio</span></span>
         <span class="item-amount">${formatMoney(p.startBalance)}</span>
         <button type="button" class="btn btn--text" data-edit-start>Modifica</button>
       </div>
@@ -98,12 +97,6 @@ export async function renderDetails(el) {
       submitLabel: 'Salva',
       onSubmit: async (v) => { await savePlanSettings(year, { ...p.settings, startBalance: v.start }); sheet.close(); await rerender(); },
     });
-    const auto = document.createElement('button');
-    auto.type = 'button';
-    auto.className = 'btn btn--ghost';
-    auto.textContent = `Calcola dai conti (${formatMoney(p.computedStart)})`;
-    auto.addEventListener('click', async () => { await savePlanSettings(year, { ...p.settings, startBalance: null }); sheet.close(); await rerender(); });
-    form.querySelector('.actions')?.append(auto);
     const sheet = openSheet({ title: 'Saldo al 1° gennaio', content: form });
   });
 }

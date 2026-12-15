@@ -45,11 +45,10 @@ test('errori dei passi', () => {
 
 test('bozza nuova con la proposta della categoria; bozza da voce esistente', () => {
   const luce = { id: 'l', name: 'Luce' };
-  const d = initialDraft({ category: luce, proposal: { frequency: 'bimonthly', month: 2 }, accountId: 'c1' });
+  const d = initialDraft({ category: luce, proposal: { frequency: 'bimonthly', month: 2 } });
   assert.equal(d.frequency, 'bimonthly');
   assert.equal(d.startMonth, 2);
   assert.equal(d.name, 'Luce');
-  assert.equal(d.accountId, 'c1');
   const e = initialDraft({ item: { name: 'Affitto', amount: -75000, frequency: 'monthly', startMonth: 1, dueDay: 5, categoryId: 'a' } });
   assert.equal(e.amount, 75000);
   assert.equal(e.dueDay, 5);
@@ -57,7 +56,7 @@ test('bozza nuova con la proposta della categoria; bozza da voce esistente', () 
 
 test('cambio di categoria: resta quanto scritto, frequenza dalla proposta', () => {
   const gas = { id: 'g', name: 'Gas' }; const luce = { id: 'l', name: 'Luce' };
-  const draft = { name: 'Gas', amount: 7000, estimated: true, frequency: 'monthly', startMonth: 1, months: [], dueDay: 20, accountId: 'c1', categoryId: 'g' };
+  const draft = { name: 'Gas', amount: 7000, estimated: true, frequency: 'monthly', startMonth: 1, months: [], dueDay: 20, categoryId: 'g' };
   const d = changeCategory(draft, { oldCategory: gas, newCategory: luce, proposal: { frequency: 'bimonthly' } });
   assert.equal(d.name, 'Luce');
   assert.equal(d.amount, 7000);
@@ -67,7 +66,7 @@ test('cambio di categoria: resta quanto scritto, frequenza dalla proposta', () =
 });
 
 test('dati da salvare: mesi solo per "mesi a scelta"', () => {
-  const c = draftToItem({ name: ' Rate ', amount: 100, frequency: 'custom', months: [9, 3, 3], startMonth: 1, dueDay: '5', accountId: '', categoryId: 'x' });
+  const c = draftToItem({ name: ' Rate ', amount: 100, frequency: 'custom', months: [9, 3, 3], startMonth: 1, dueDay: '5', categoryId: 'x' });
   assert.deepEqual(c.months, [3, 9]);
   assert.equal(c.startMonth, 3);
   assert.equal(c.name, 'Rate');

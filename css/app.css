@@ -229,3 +229,20 @@ span.grid-toggle { padding-left: 22px; }
 .q-cell--now { border-color: var(--c-focus); border-width: 3px; }
 .q-cell--off:not(.q-cell--full) { opacity: 0.6; }
 .q-legend { margin: 10px 0 0; }
+
+/* E ora? (B5a2) */
+.now-date { font-size: 14px; font-weight: 700; color: var(--c-muted); }
+.now-free { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 14px 16px; color: var(--c-text); text-decoration: none; }
+.now-free-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.now-free-label { font-size: 13px; font-weight: 700; color: var(--c-muted); }
+.now-free-value { font-size: 26px; font-weight: 800; }
+.now-free-link { font-size: 14px; font-weight: 800; color: var(--c-sel); white-space: nowrap; }
+.now-cards { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 4px; scroll-padding: 0 16px; scrollbar-width: none; }
+.now-cards::-webkit-scrollbar { display: none; }
+.now-cards > .todo { flex: 0 0 min(290px, 80vw); box-sizing: border-box; scroll-snap-align: start; }
+.todo--late { background: var(--c-surface); color: var(--c-text); border: 2px solid var(--c-bad); --todo-muted: var(--c-bad); }
+.todo--late .todo-kind { font-weight: 800; }
+.todo--late .btn--primary { background: var(--c-bad); color: var(--c-on-accent); }
+.todo--late .btn--ghost { border-color: var(--c-bad); color: var(--c-text); }
+.now-empty { display: flex; flex-direction: column; gap: 4px; }
+.now-done-link { font-size: 13px; color: var(--c-muted); }

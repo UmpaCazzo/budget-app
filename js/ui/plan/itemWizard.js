@@ -25,7 +25,7 @@ const hideError = (el) => { const e = el.querySelector('.field-error'); if (e) e
 const node = (html) => { const d = document.createElement('div'); d.className = 'wizard-step'; d.innerHTML = html; return d; };
 
 // p: piano dell'anno (loadPlan); item: voce esistente o null; onDone(): ridisegna l'elenco.
-export function openItemWizard({ kind, p, accounts, item = null, onDone }) {
+export function openItemWizard({ kind, p, item = null, onDone }) {
   const { year, categories } = p;
   const T = TEXT[kind];
   const catById = (id) => categories.find((c) => c.id === id);
@@ -91,7 +91,7 @@ export function openItemWizard({ kind, p, accounts, item = null, onDone }) {
           const prop = planProposalFor(newCategory);
           draft = draft
             ? changeCategory(draft, { oldCategory: category(), newCategory, proposal: prop })
-            : initialDraft({ category: newCategory, proposal: prop, accountId: accounts[0]?.id || '' });
+            : initialDraft({ category: newCategory, proposal: prop });
           fromSummary = false; // cambiando spesa si ricontrollano i passi
           go(nextStep(steps(), 'category'));
         },
@@ -191,9 +191,6 @@ export function openItemWizard({ kind, p, accounts, item = null, onDone }) {
         ['when', 'Quando', whenText()],
         ['amount', 'Importo', draft.estimated ? `≈ ${formatMoney(draft.amount)} (stima)` : formatMoney(draft.amount)],
       ];
-      const accountField = accounts.length > 1 ? `
-        <div class="field"><label for="wz-account">${kind === 'income' ? 'Su quale conto ti arriva?' : 'Da quale conto la paghi?'}</label>
-          <select id="wz-account">${accounts.map((a) => `<option value="${esc(a.id)}"${a.id === draft.accountId ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>` : '';
       const el = node(`
         ${item ? `<h1 class="wizard-q wizard-q--title">${esc(item.name)}</h1>` : head('Tutto giusto?')}
         <div class="hero wizard-hero"><span class="hero-label">${esc(w.label)}</span><span class="hero-value">${esc(w.value)}</span><span class="hero-sub">${esc(w.line)}</span></div>
@@ -203,7 +200,6 @@ export function openItemWizard({ kind, p, accounts, item = null, onDone }) {
             <span class="summary-change">cambia</span>
           </button>`).join('')}</div>
         <div class="field"><label for="wz-name">Nome nell'elenco</label><input id="wz-name" value="${esc(draft.name)}"></div>
-        ${accountField}
         <div class="wizard-foot">${errHtml()}
           <div class="wizard-actions">
             <button type="button" class="btn btn--primary" data-save>${esc(item ? 'Salva' : T.save)}</button>
@@ -213,7 +209,6 @@ export function openItemWizard({ kind, p, accounts, item = null, onDone }) {
       el.querySelectorAll('[data-change]').forEach((b) => b.addEventListener('click', () => { fromSummary = true; go(b.dataset.change); }));
       const name = el.querySelector('#wz-name');
       name.addEventListener('input', () => { draft.name = name.value; hideError(el); });
-      el.querySelector('#wz-account')?.addEventListener('change', (e) => { draft.accountId = e.target.value; });
       el.querySelector('[data-save]').addEventListener('click', async () => {
         const err = stepError('summary', draft);
         if (err) { error = err; return draw(); }
