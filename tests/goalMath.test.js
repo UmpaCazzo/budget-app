@@ -1,7 +1,7 @@
 // Test di cuscinetto e obiettivi (B4b). Avvio: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
+import { planSavings,
   monthIndex, monthLabel, firstQuotaMonth, monthsBetween, monthlySpending, cushionStages, cushionProgress,
   cushionQuota, neededQuota, arrivalMonth, roundNice, quotaOptions, goalPlans, savedSoFar, goalStatus,
   archivePlans, savingsRow, nextQuotaMonth, rewritePlans, handEdited, setPlanMonth,
@@ -222,4 +222,19 @@ test('handEdited: un anno tolto perché a 0 conta come modifica a mano', () => {
   const plans = [{ id: 'b', year: 2027, months: new Array(12).fill(100 * E) }];
   assert.equal(handEdited(plans, { year: 2026, month: 12, day: 10 }), true);   // dicembre 2026 a 0
   assert.equal(handEdited(plans, { year: 2026, month: 12, day: 20 }), false);  // si parte da gennaio
+});
+
+test('planSavings: le quote passate di un obiettivo archiviato restano nel Risparmio ma non nel da parte', () => {
+  const m = (v, upTo = 12) => Array.from({ length: 12 }, (_, i) => (i < upTo ? v : 0));
+  const funds = [{ id: 'c', startAmount: 50000 }];                  // 'g' archiviato: non tra i fondi attivi
+  const plans = [
+    { fundId: 'c', year: 2025, months: m(10000) },
+    { fundId: 'c', year: 2026, months: m(10000) },
+    { fundId: 'g', year: 2025, months: m(5000) },
+    { fundId: 'g', year: 2026, months: m(5000, 3) },               // gen–mar, poi archiviato
+  ];
+  const r = planSavings({ funds, plans, year: 2026 });
+  assert.equal(r.setAsideStart, 50000 + 120000);
+  assert.deepEqual(r.savings.slice(0, 4), [15000, 15000, 15000, 10000]);
+  assert.deepEqual(r.asideSavings, m(10000));
 });

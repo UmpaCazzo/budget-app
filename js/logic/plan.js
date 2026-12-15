@@ -4,7 +4,7 @@ import { getAll, getAllByIndex, put, write, getSetting, setSetting, newId } from
 import { listAccounts } from './accounts.js';
 import { computePlan } from './planMath.js';
 import { copyFundPlans, listFunds } from './goals.js';
-import { savingsRow } from './goalMath.js';
+import { planSavings } from './goalMath.js';
 
 export async function getActiveYear() {
   return getSetting('activeYear', new Date().getFullYear());
@@ -78,13 +78,10 @@ export async function saveVariableBudget(year, categoryId, months, existing) {
 // ---- Calcolo completo per la schermata ----
 
 // Quote di cuscinetto e obiettivi per il Piano: riga Risparmio dell'anno (anche archiviati: i mesi passati
-// restano) e già da parte al 1° gennaio (solo attivi: già da parte iniziale + quote degli anni prima).
+// restano) e già da parte al 1° gennaio e nell'anno (solo attivi: già da parte iniziale + quote).
 async function loadSavings(year) {
   const [funds, plans] = await Promise.all([listFunds(), getAll('fundPlans')]);
-  const active = new Set(funds.map((f) => f.id));
-  const setAsideStart = funds.reduce((s, f) => s + (f.startAmount || 0), 0)
-    + plans.filter((p) => p.year < year && active.has(p.fundId)).reduce((s, p) => s + p.months.reduce((a, v) => a + (v || 0), 0), 0);
-  return { funds, savings: savingsRow(plans.filter((p) => p.year === year)), setAsideStart };
+  return { funds, ...planSavings({ funds, plans, year }) };
 }
 
 export async function loadPlan(year) {
@@ -98,7 +95,7 @@ export async function loadPlan(year) {
   const calc = computePlan({
     items: items.filter((i) => usable.has(i.categoryId)),
     budgets: budgets.filter((b) => usable.has(b.categoryId)),
-    categories, startBalance, savings: saved.savings, setAsideStart: saved.setAsideStart,
+    categories, startBalance, savings: saved.savings, setAsideStart: saved.setAsideStart, asideSavings: saved.asideSavings,
   });
   return { year, items, budgets, categories, settings, computedStart, startBalance, funds: saved.funds, calc };
 }

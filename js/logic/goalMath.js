@@ -212,3 +212,18 @@ export function savingsRow(plans) {
   for (const p of plans) p.months.forEach((v, m) => { out[m] += v || 0; });
   return out;
 }
+
+// Risparmio dell'anno per il Piano. funds: fondi attivi; plans: tutte le righe fundPlans.
+// savings = quote dell'anno di tutti (anche archiviati: i mesi passati restano nella riga Risparmio);
+// asideSavings = quote dell'anno dei soli attivi; setAsideStart = già da parte dei attivi + loro quote degli anni prima.
+export function planSavings({ funds, plans, year }) {
+  const active = new Set(funds.map((f) => f.id));
+  const mine = plans.filter((p) => active.has(p.fundId));
+  const setAsideStart = funds.reduce((s, f) => s + (f.startAmount || 0), 0)
+    + mine.filter((p) => p.year < year).reduce((s, p) => s + sum(p.months.map((v) => v || 0)), 0);
+  return {
+    savings: savingsRow(plans.filter((p) => p.year === year)),
+    asideSavings: savingsRow(mine.filter((p) => p.year === year)),
+    setAsideStart,
+  };
+}

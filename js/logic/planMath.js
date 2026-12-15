@@ -67,10 +67,11 @@ export const isSpread = (item) => item.frequency !== 'monthly' && !(item.frequen
 
 // Calcolo completo. items: voci fisse attive; budgets: [{categoryId, months}] (importi positivi = spesa);
 // categories: tutte; startBalance: saldo dei conti a inizio anno.
-// savings: quote di cuscinetto e obiettivi mese per mese (positive); setAsideStart: già da parte al 1° gennaio.
+// savings: quote di cuscinetto e obiettivi mese per mese (positive); setAsideStart: già da parte al 1° gennaio;
+// asideSavings: quote che contano come «da parte» (solo fondi attivi: gli archiviati restano in savings); default savings.
 // I soldi messi da parte restano sul conto: non cambiano il saldo, ma non sono disponibili.
 // Righe per categoria: cost = peso sul budget, cash = movimento reale.
-export function computePlan({ items, budgets, categories, startBalance, savings = new Array(12).fill(0), setAsideStart = 0 }) {
+export function computePlan({ items, budgets, categories, startBalance, savings = new Array(12).fill(0), setAsideStart = 0, asideSavings = savings }) {
   const byId = new Map(categories.map((c) => [c.id, c]));
   const rows = new Map();
   const row = (categoryId) => {
@@ -121,7 +122,7 @@ export function computePlan({ items, budgets, categories, startBalance, savings 
   // Da parte a fine mese: già da parte + quote messe da parte finora.
   const setAside = [];
   let aside = setAsideStart;
-  for (let m = 0; m < 12; m++) { aside += save[m]; setAside.push(aside); }
+  for (let m = 0; m < 12; m++) { aside += asideSavings[m] || 0; setAside.push(aside); }
 
   // Sentinella: mesi in cui il saldo previsto meno i soldi da parte va sotto zero.
   const alerts = balance.map((v, m) => ({ month: m, balance: v - setAside[m] })).filter((a) => a.balance < 0);

@@ -98,3 +98,14 @@ test('risparmio nel Piano: libero da 420 a 28 €, saldo invariato, da parte 6.2
   assert.equal(tight.alerts.length, 12);
   assert.equal(tight.alerts[11].balance, -16400);
 });
+
+test('di cui da parte: conta solo asideSavings, la riga Risparmio tutte le quote', () => {
+  const base = {
+    categories: [{ id: 'inc', type: 'income' }], budgets: [], startBalance: 0,
+    items: [{ categoryId: 'inc', frequency: 'monthly', amount: 100000 }],
+  };
+  const c = computePlan({ ...base, savings: new Array(12).fill(15000), asideSavings: new Array(12).fill(10000), setAsideStart: 5000 });
+  assert.equal(c.savings[0], 15000);
+  assert.equal(c.free[0], 85000);
+  assert.equal(c.setAside[11], 5000 + 120000);
+});
