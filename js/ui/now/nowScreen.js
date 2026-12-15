@@ -12,14 +12,15 @@ const iconClass = (d) => (d.sourceType !== 'fixed' ? 'cat3' : d.expectedAmount >
 
 function freeHtml(free) {
   const bad = free < 0;
+  const can = free > 0;
   return `
-    <a class="panel now-free" href="#/progressi${bad ? '' : '/metti'}" aria-label="Libero accumulato: ${bad ? 'apri Progressi' : 'apri Progressi per mettere da parte'}">
+    <a class="panel now-free" href="#/progressi${can ? '/metti' : ''}" aria-label="Libero accumulato: ${can ? 'apri Progressi per mettere da parte' : 'apri Progressi'}">
       <span class="now-free-body">
         <span class="now-free-label">Libero accumulato</span>
         <span class="now-free-value${bad ? ' bad' : ''}">${formatMoney(free)}</span>
         <span class="muted small">${bad ? 'Hai speso più del previsto da quando usi l\'app' : 'da quando usi l\'app, oltre al già da parte'}</span>
       </span>
-      ${bad ? '' : '<span class="now-free-link">Metti da parte ›</span>'}
+      ${can ? '<span class="now-free-link">Metti da parte ›</span>' : ''}
     </a>`;
 }
 

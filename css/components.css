@@ -220,3 +220,4 @@
 .toast-time { display: flex; height: 3px; margin: 0 -8px 0 -16px; background: var(--c-nav-active-bg); }
 .toast-time > span { flex: 1; background: var(--c-highlight); transform-origin: left; animation: toast-time linear forwards; }
 @keyframes toast-time { to { transform: scaleX(0); } }
+.btn:disabled { opacity: 0.45; cursor: default; }

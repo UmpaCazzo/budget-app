@@ -15,7 +15,7 @@ import { startNote } from '../../logic/goalWizard.js';
 import { openGoalWizard } from './goalWizard.js';
 import { openBasis, openMoreCushion } from './cushionViews.js';
 import { openSetAside } from './setAsideSheet.js';
-import { loadRealSaved } from '../../logic/dues.js';
+import { loadRealSaved, loadFree } from '../../logic/dues.js';
 
 const PROPOSAL_PCT = 50;
 
@@ -94,7 +94,7 @@ function renderOffer(el, ctx, refresh) {
 async function renderWithCushion(el, ctx, refresh) {
   const { cushion, stages, now, p } = ctx;
   const plans = await plansOf(cushion.id);
-  const real = await loadRealSaved(p.funds);
+  const [real, free] = await Promise.all([loadRealSaved(p.funds), loadFree()]);
   const saved = real.get(cushion.id);
   const pr = cushionProgress(saved, stages);
   const next = nextQuotaMonth(plans, now);
@@ -113,11 +113,12 @@ async function renderWithCushion(el, ctx, refresh) {
       ${stagesHtml(stages, saved)}
       <button type="button" class="btn btn--text offer-link" data-basis>Su cosa si basa?</button>
     </section>
-    <button type="button" class="btn btn--ghost btn--block" data-aside>Metti da parte</button>
+    <button type="button" class="btn btn--ghost btn--block" data-aside${free > 0 ? '' : ' disabled'}>Metti da parte</button>
+    ${free > 0 ? '' : '<p class="muted small">Disponibile quando ti avanza qualcosa a fine mese.</p>'}
     <h2 class="section-title">Obiettivi secondari</h2>`);
-  const aside = () => openSetAside({ funds: p.funds, real, stages: ctx.stages, onDone: refresh });
+  const aside = () => openSetAside({ funds: p.funds, real, free, stages: ctx.stages, onDone: refresh });
   el.querySelector('[data-aside]').addEventListener('click', aside);
-  if (ctx.arg === 'metti') { history.replaceState(null, '', '#/progressi'); aside(); }
+  if (ctx.arg === 'metti') { history.replaceState(null, '', '#/progressi'); if (free > 0) aside(); }
   el.querySelector('[data-basis]').addEventListener('click', () => openBasis({ monthSpend: ctx.monthSpend, pct: cushion.quotaPct, freeMonth: ctx.freeMonth }));
   el.querySelector('[data-cushion]').addEventListener('click', () => openMoreCushion({
     freeMonth: ctx.freeMonth, pct: cushion.quotaPct || 50, note: startNote(now), saveLabel: 'Salva',

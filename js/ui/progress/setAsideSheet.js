@@ -1,12 +1,12 @@
 // Progressi · «Metti da parte» (tela omonima): dove (cuscinetto o obiettivo, a riquadri) e quanto.
-// Versamento in più già fatto oggi: il libero accumulato scende, il fondo sale. Oltre il libero: permesso, con avviso.
+// Versamento in più già fatto oggi: il libero accumulato scende, il fondo sale. Al massimo il libero accumulato.
 
 import { esc, formatMoney, parseMoney } from '../components/dom.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { cushionProgress } from '../../logic/goalMath.js';
 import { MONTHS_LONG } from '../../logic/planMath.js';
-import { loadFree, setAside, removeDue } from '../../logic/dues.js';
+import { setAside, removeDue } from '../../logic/dues.js';
 
 function fundSub(f, real, stages) {
   if (f.kind === 'cushion') {
@@ -18,9 +18,8 @@ function fundSub(f, real, stages) {
   return `${MONTHS_LONG[m - 1]} ${y}`;
 }
 
-// funds: attivi (cuscinetto per primo); real: Map fundId → da parte reale; onDone() ridisegna.
-export async function openSetAside({ funds, real, stages, onDone }) {
-  const free = await loadFree();
+// funds: attivi (cuscinetto per primo); real: Map fundId → da parte reale; free: libero accumulato; onDone() ridisegna.
+export function openSetAside({ funds, real, free, stages, onDone }) {
   let chosen = funds[0]?.id;
   const sheet = openSheet({
     title: 'Metti da parte',
@@ -46,10 +45,8 @@ export async function openSetAside({ funds, real, stages, onDone }) {
   const update = () => {
     const c = parseMoney(input.value);
     const v = c && c > 0 ? c : 0;
-    const left = free - v;
-    after.className = left < 0 ? 'small bad' : 'small muted';
-    after.textContent = `Libero accumulato dopo: ${formatMoney(left)} · ${fund()?.name}: ${formatMoney((real.get(chosen) || 0) + v)}`
-      + (left < 0 ? ' · più del libero accumulato' : '');
+    after.className = 'small muted';
+    after.textContent = `Libero accumulato dopo: ${formatMoney(Math.max(0, free - v))} · ${fund()?.name}: ${formatMoney((real.get(chosen) || 0) + Math.min(v, free))}`;
   };
   b.querySelectorAll('[data-fund]').forEach((btn) => btn.addEventListener('click', () => {
     chosen = btn.dataset.fund;
@@ -60,9 +57,9 @@ export async function openSetAside({ funds, real, stages, onDone }) {
   update();
   b.querySelector('[data-save]').addEventListener('click', async () => {
     const c = parseMoney(input.value);
-    if (!c || c <= 0) {
+    if (!c || c <= 0 || c > free) {
       err.hidden = false;
-      err.textContent = 'Quanto: scrivi una cifra, ad esempio 200';
+      err.textContent = c > free ? `Al massimo ${formatMoney(free)}: è il tuo libero accumulato` : 'Quanto: scrivi una cifra, ad esempio 200';
       input.focus();
       return;
     }
