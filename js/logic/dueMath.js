@@ -117,10 +117,19 @@ export function realSaved(fund, dues = [], txs = [], { before = null } = {}) {
   return (fund.startAmount || 0) + paid + used;
 }
 
-// Libero accumulato = saldo al 1° gennaio − già da parte al 1° gennaio + libero reale dei mesi finiti
-// + versamenti in più del mese in corso (il libero scende subito). monthFree: libero reale dei mesi 1…(mese corrente − 1).
-export function freeAccumulated({ startBalance = 0, setAsideStart = 0, monthFree = [], currentExtras = 0 }) {
-  return startBalance - setAsideStart + monthFree.reduce((s, v) => s + v, 0) + currentExtras;
+// Libero accumulato = 0 alla prima apertura di E ora? (mese start, contato per intero) + libero reale di ogni
+// mese finito da allora (anche negli anni dopo) + versamenti in più del mese in corso (il libero scende subito).
+// plans: anno → { items, budgets } del Piano; dues, txs: tutti. → { free, monthFree: [mesi finiti], extras }
+export function freeSince({ start, period, plans = {}, dues = [], txs = [] }) {
+  const monthFree = [];
+  let [y, m] = (start || period).split('-').map(Number);
+  for (let p = periodOf(y, m); p < period; m === 12 ? (y += 1, m = 1) : (m += 1), p = periodOf(y, m)) {
+    const { items = [], budgets = [] } = plans[y] || {};
+    monthFree.push(realMonthFree({ month: m, items, budgets, dues: dues.filter((d) => d.period === p), txs: txs.filter((t) => t.date?.startsWith(p)) }));
+  }
+  const extras = dues.filter((d) => d.sourceType === 'extra' && d.period === period && d.status === 'paid')
+    .reduce((s, d) => s + (d.paidAmount ?? d.expectedAmount), 0);
+  return { free: monthFree.reduce((s, v) => s + v, 0) + extras, monthFree, extras };
 }
 
 // Versamento in più («Metti da parte»): scadenza già fatta oggi.
@@ -139,28 +148,6 @@ export function markPaid(due, amount, dateIso) {
 }
 export const markSkipped = (due) => { const { paidAmount, paidDate, ...rest } = due; return { ...rest, status: 'skipped' }; };
 export const markTodo = (due) => { const { paidAmount, paidDate, ...rest } = due; return { ...rest, status: 'todo' }; };
-
-// Già da parte reale in una data (esclusa): somma dei fondi.
-export const setAsideAt = (funds, dues, txs, before) => funds.reduce((s, f) => s + realSaved(f, dues, txs, { before }), 0);
-
-// Libero accumulato dell'anno, da archivi già letti. items, budgets: del Piano dell'anno (voci usabili);
-// funds: attivi; dues, txs: tutti. → { free, monthFree: [libero reale dei mesi finiti], extras }
-export function yearFree({ year, month, startBalance = 0, funds = [], items = [], budgets = [], dues = [], txs = [] }) {
-  const monthFree = [];
-  for (let m = 1; m < month; m++) {
-    const period = periodOf(year, m);
-    monthFree.push(realMonthFree({
-      month: m, items, budgets,
-      dues: dues.filter((d) => d.period === period),
-      txs: txs.filter((t) => t.date?.startsWith(period)),
-    }));
-  }
-  const current = periodOf(year, month);
-  const extras = dues.filter((d) => d.sourceType === 'extra' && d.period === current && d.status === 'paid')
-    .reduce((s, d) => s + (d.paidAmount ?? d.expectedAmount), 0);
-  const setAsideStart = setAsideAt(funds, dues, txs, `${year}-01-01`);
-  return { free: freeAccumulated({ startBalance, setAsideStart, monthFree, currentExtras: extras }), monthFree, extras };
-}
 
 // «Fatte a marzo»: quante scadenze del mese sono segnate e quanto è uscito per le spese fisse.
 export function monthDone(dues, period) {

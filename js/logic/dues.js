@@ -1,12 +1,12 @@
 // Scadenze di E ora? (B5a2): lettura e scrittura dell'archivio dues. I calcoli stanno in dueMath.js.
 // All'apertura di E ora? si allinea al Piano solo il mese corrente (nessun mese passato viene creato).
 
-import { getAll, getAllByIndex, put, remove, write, newId } from '../db/db.js';
-import { listFixedItems, listVariableBudgets, getPlanSettings } from './plan.js';
+import { getAll, getAllByIndex, put, remove, write, newId, getSetting, setSetting } from '../db/db.js';
+import { listFixedItems, listVariableBudgets } from './plan.js';
 import { listFunds, listFundPlans } from './goals.js';
 import {
   periodOf, isoDate, expectedDues, syncDues, groupDues, doneDues, markPaid, markSkipped, markTodo,
-  extraDue, realSaved, yearFree,
+  extraDue, realSaved, freeSince,
 } from './dueMath.js';
 
 // Oggi come 'aaaa-mm-gg' (ora del telefono, non UTC).
@@ -34,18 +34,32 @@ export async function syncMonth(year, month, plan) {
   });
 }
 
+// Mese della prima apertura di E ora?: da lì parte il libero accumulato (a 0). save: lo fissa se manca.
+async function startPeriod(period, save) {
+  const start = await getSetting('nowStart', null);
+  if (!start && save) await setSetting('nowStart', period);
+  return start || period;
+}
+
+// Libero accumulato: Piano di ogni anno dal mese d'inizio a oggi.
+async function freeOf(start, period, dues, txs, current) {
+  const plans = {};
+  for (let y = Number(start.slice(0, 4)); y <= Number(period.slice(0, 4)); y++) plans[y] = current?.year === y ? current.plan : await planOf(y);
+  return freeSince({ start, period, plans, dues, txs }).free;
+}
+
 // Tutto quello che serve a E ora?: gruppi delle schede, fatte, nomi, libero accumulato.
 export async function loadNow(today = todayIso()) {
   const [year, month] = today.split('-').map(Number);
   const plan = await planOf(year);
   await syncMonth(year, month, plan);
-  const [dues, txs, allItems, allFunds, settings] = await Promise.all([
-    getAll('dues'), getAll('transactions'), getAll('fixedItems'), listFunds({ includeArchived: true }), getPlanSettings(year),
-  ]);
   const period = periodOf(year, month);
+  const [dues, txs, allItems, allFunds, start] = await Promise.all([
+    getAll('dues'), getAll('transactions'), getAll('fixedItems'), listFunds({ includeArchived: true }), startPeriod(period, true),
+  ]);
   const sources = new Map([...allItems, ...allFunds].map((s) => [s.id, s]));
   const funds = allFunds.filter((f) => !f.archived);
-  const { free } = yearFree({ year, month, startBalance: settings.startBalance || 0, funds, ...plan, dues, txs });
+  const free = await freeOf(start, period, dues, txs, { year, plan });
   return {
     today, year, month, period, sources, funds, free,
     groups: groupDues(dues.filter((d) => d.period <= period), today),
@@ -86,8 +100,7 @@ export async function loadRealSaved(funds) {
 
 // Libero accumulato di oggi (Progressi, «Metti da parte»).
 export async function loadFree(today = todayIso()) {
-  const [year, month] = today.split('-').map(Number);
-  const plan = await planOf(year);
-  const [dues, txs, funds, settings] = await Promise.all([getAll('dues'), getAll('transactions'), listFunds(), getPlanSettings(year)]);
-  return yearFree({ year, month, startBalance: settings.startBalance || 0, funds, ...plan, dues, txs }).free;
+  const period = today.slice(0, 7);
+  const [dues, txs, start] = await Promise.all([getAll('dues'), getAll('transactions'), startPeriod(period, false)]);
+  return freeOf(start, period, dues, txs);
 }

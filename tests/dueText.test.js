@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { whenLabel, cardKind, cardSub, doneVerb, doneToast, doneState } from '../js/logic/dueText.js';
-import { yearFree, monthDone, extraDue } from '../js/logic/dueMath.js';
+import { freeSince, monthDone, extraDue } from '../js/logic/dueMath.js';
 
 const E = 100;
 const fix = (amount, dueDate, extra = {}) => ({ sourceType: 'fixed', sourceId: 'x', expectedAmount: amount, dueDate, status: 'todo', ...extra });
@@ -27,24 +27,23 @@ test('schede: scaduta, entrata, versamento con lo stipendio; verbi e messaggi', 
   assert.equal(doneState({ ...fix(-1, 'x'), status: 'skipped' }), 'Saltata');
 });
 
-test('libero accumulato: mesi finiti al reale, mese in corso solo «Metti da parte», già da parte al 1/1', () => {
+test('libero accumulato: 0 all\'inizio, poi i mesi finiti al reale (anche a cavallo d\'anno), «Metti da parte» subito', () => {
   const items = [{ id: 'st', amount: 1800 * E, frequency: 'monthly', startMonth: 1, dueDay: 27 },
     { id: 'af', amount: -650 * E, frequency: 'monthly', startMonth: 1, dueDay: 1 }];
-  const budgets = [{ months: new Array(12).fill(400 * E) }];
-  const funds = [{ id: 'cu', startAmount: 500 * E }];
+  const plans = { 2026: { items, budgets: [{ months: new Array(12).fill(400 * E) }] }, 2027: { items, budgets: [] } };
   const dues = [
-    // gennaio: affitto pagato 700, stipendio al previsto (da fare), versamento fatto 100
-    { period: '2027-01', ...fix(-650 * E, '2027-01-01', { sourceId: 'af', status: 'paid', paidAmount: -700 * E }) },
-    { period: '2027-01', sourceType: 'fund', sourceId: 'cu', fundId: 'cu', expectedAmount: -100 * E, dueDate: '2027-01-27', status: 'paid', paidAmount: -100 * E, paidDate: '2027-01-27' },
-    // versamento dell'anno prima: entra nel già da parte al 1/1
-    { period: '2026-12', sourceType: 'fund', sourceId: 'cu', fundId: 'cu', expectedAmount: -100 * E, dueDate: '2026-12-27', status: 'paid', paidAmount: -100 * E, paidDate: '2026-12-27' },
-    extraDue({ id: 'x', fundId: 'cu', amount: 50 * E, todayIso: '2027-02-10' }),
+    // dicembre (mese d'inizio, conta tutto): affitto pagato 700, stipendio al previsto, versamento fatto 100
+    { period: '2026-12', ...fix(-650 * E, '2026-12-01', { sourceId: 'af', status: 'paid', paidAmount: -700 * E }) },
+    { period: '2026-12', sourceType: 'fund', sourceId: 'cu', fundId: 'cu', expectedAmount: -100 * E, dueDate: '2026-12-27', status: 'paid', paidAmount: -100 * E },
+    extraDue({ id: 'x', fundId: 'cu', amount: 50 * E, todayIso: '2027-01-10' }),
   ];
-  const txs = [{ date: '2027-01-05', amount: -300 * E }];
-  const r = yearFree({ year: 2027, month: 2, startBalance: 3000 * E, funds, items, budgets, dues, txs });
-  // gennaio: 1800 − 700 − 100 − 300 = 700; febbraio non ancora; extra −50; già da parte 1/1 = 600
-  assert.deepEqual(r.monthFree, [700 * E]);
-  assert.equal(r.free, (3000 - 600 + 700 - 50) * E);
+  const txs = [{ date: '2027-01-05', amount: -30 * E }];
+  assert.equal(freeSince({ start: '2026-12', period: '2026-12', plans, dues, txs }).free, 0);
+  const r = freeSince({ start: '2026-12', period: '2027-01', plans, dues, txs });
+  // dicembre: 1800 − 700 − 100 − 400 (nessuna spesa registrata: budget) = 600; gennaio non ancora; extra −50
+  assert.deepEqual(r.monthFree, [600 * E]);
+  assert.equal(r.free, 550 * E);
+  assert.equal(freeSince({ start: '2026-12', period: '2027-02', plans, dues, txs }).monthFree.length, 2);
 });
 
 test('fatte del mese: conteggio e pagato finora delle sole spese fisse', () => {

@@ -17,7 +17,7 @@ function freeHtml(free) {
       <span class="now-free-body">
         <span class="now-free-label">Libero accumulato</span>
         <span class="now-free-value${bad ? ' bad' : ''}">${formatMoney(free)}</span>
-        <span class="muted small">${bad ? 'Hai speso più del previsto da inizio anno' : 'da inizio anno, oltre al già da parte'}</span>
+        <span class="muted small">${bad ? 'Hai speso più del previsto da quando usi l\'app' : 'da quando usi l\'app, oltre al già da parte'}</span>
       </span>
       ${bad ? '' : '<span class="now-free-link">Metti da parte ›</span>'}
     </a>`;

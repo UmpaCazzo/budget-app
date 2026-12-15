@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   dueDateIn, addDays, salaryDay, expectedDues, syncDues, groupDues, doneDues, realMonthFree, realSaved,
-  freeAccumulated, extraDue, markPaid, markSkipped, markTodo,
+  extraDue, markPaid, markSkipped, markTodo,
 } from '../js/logic/dueMath.js';
 
 const E = 100;
@@ -92,7 +92,7 @@ test('libero reale: spuntate al reale, saltate a 0, da fare al previsto, versame
   assert.equal(realMonthFree({ month: 2, items: [], budgets: [{ months: new Array(12).fill(400 * E) }], dues: [], txs: [] }), -400 * E);
 });
 
-test('da parte reale e libero accumulato con «Metti da parte»', () => {
+test('da parte reale con «Metti da parte»', () => {
   const fund = { id: 'cu', startAmount: 1000 * E };
   const x = extraDue({ id: 'x1', fundId: 'cu', amount: 200 * E, todayIso: '2027-03-12' });
   assert.deepEqual([x.status, x.paidAmount, x.period, x.sourceType], ['paid', -200 * E, '2027-03', 'extra']);
@@ -102,5 +102,4 @@ test('da parte reale e libero accumulato con «Metti da parte»', () => {
   const txs = [{ fundId: 'cu', amount: -150 * E, date: '2027-03-01' }, { amount: -40 * E, date: '2027-03-01' }];
   assert.equal(realSaved(fund, dues, txs), (1000 + 200 + 100 - 150) * E);
   assert.equal(realSaved(fund, dues, txs, { before: '2027-03-01' }), 1100 * E);
-  assert.equal(freeAccumulated({ startBalance: 3000 * E, setAsideStart: 1000 * E, monthFree: [400 * E, -100 * E], currentExtras: -200 * E }), 2100 * E);
 });
