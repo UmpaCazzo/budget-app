@@ -1,7 +1,7 @@
 // Service worker: tiene in cache i file dell'app per usarla offline.
 // A ogni rilascio aumentare CACHE_VERSION e aggiornare APP_FILES.
 
-const CACHE_VERSION = 'v31';
+const CACHE_VERSION = 'v32';
 const CACHE_NAME = `budget-${CACHE_VERSION}`;
 
 const APP_FILES = [
@@ -39,6 +39,7 @@ const APP_FILES = [
   'js/ui/month/movesScreen.js',
   'js/ui/month/addSheet.js',
   'js/logic/month.js',
+  'js/logic/backup.js',
   'js/logic/monthMath.js',
   'js/logic/monthText.js',
   'js/ui/categories/categoriesScreen.js',

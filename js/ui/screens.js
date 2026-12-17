@@ -1,5 +1,7 @@
 // Elenco delle schermate. nav: nella barra in basso (in quest'ordine); parent: voce della barra accesa.
 
+import { showToast } from './components/toast.js';
+import { backupFileName } from '../logic/backup.js';
 import { exportAll } from '../db/db.js';
 import { esc } from './components/dom.js';
 import { ICONS } from './components/icons.js';
@@ -41,6 +43,25 @@ function renderMore(el) {
     <nav class="panel" aria-label="Prove">${linkHtml(['componenti', 'Anteprima componenti', ''])}</nav>`);
 }
 
+// Esporta i dati in un file JSON: sul telefono si apre la condivisione (salva, invia…), altrimenti si scarica.
+async function exportFile() {
+  const backup = await exportAll();
+  const name = backupFileName(backup.exportedAt);
+  const file = new File([JSON.stringify(backup, null, 2)], name, { type: 'application/json' });
+  try {
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+  } catch (err) {
+    if (err.name === 'AbortError') return;
+  }
+  const url = URL.createObjectURL(file);
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast({ text: `File ${name} scaricato` });
+}
+
 async function renderSettings(el) {
   const backup = await exportAll();
   const counts = Object.entries(backup.data).map(([name, rows]) => `<li>${esc(name)}: ${rows.length}</li>`).join('');
@@ -50,7 +71,10 @@ async function renderSettings(el) {
       <strong>Database</strong>
       <p class="muted">Versione schema ${backup.schemaVersion}. I dati restano solo su questo dispositivo.</p>
       <ul>${counts}</ul>
+      <button type="button" class="btn btn--ghost btn--block" data-export>Esporta dati (JSON)</button>
+      <p class="muted small">Un file con tutto il budget, da salvare o condividere. Il ripristino arriva più avanti.</p>
     </div>`);
+  el.querySelector('[data-export]').addEventListener('click', () => exportFile());
   const seg = createSeg({ options: MODES, value: getModeChoice(), onChange: setModeChoice, full: true });
   seg.setAttribute('aria-labelledby', 'mode-label');
   el.querySelector('#mode-label').after(seg);
