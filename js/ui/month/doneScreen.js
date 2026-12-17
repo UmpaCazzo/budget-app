@@ -1,7 +1,7 @@
 // «N fatte» (tela U0d «3 fatte»): fatte e saltate del mese, ognuna con Annulla (torna tra le da fare).
 // #/fatte/aaaa-mm: un mese passato, in sola lettura (dal Mese passato, «Vedi ›»).
 
-import { esc, formatMoney } from '../components/dom.js';
+import { esc, formatMoney, redraw } from '../components/dom.js';
 import { showToast } from '../components/toast.js';
 import { setPageTitle, setPageBack } from '../components/pageHead.js';
 import { monthTitle } from '../../logic/monthText.js';
@@ -30,7 +30,7 @@ export async function renderDone(el, arg = '') {
   }
   const sum = monthDone(ctx.dues, ctx.period);
   setPageTitle(past ? 'Scadenze' : `${ctx.done.length} ${ctx.done.length === 1 ? 'fatta' : 'fatte'}`);
-  const refresh = async () => { el.innerHTML = ''; await renderDone(el, arg); };
+  const refresh = () => redraw(el, (e) => renderDone(e, arg));
   el.insertAdjacentHTML('beforeend', `
     <div class="panel">
       <div class="item"><span class="item-body"><span class="item-title">Fatte a ${MONTHS_LONG[ctx.month - 1]}</span></span>

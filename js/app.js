@@ -10,13 +10,7 @@ import { setPageHead } from './ui/components/pageHead.js';
 
 const screenEl = document.getElementById('screen');
 
-const navbar = createNavbar({
-  screens: SCREENS,
-  onAdd: () => openSheet({
-    title: 'Aggiungi',
-    content: '<p class="muted">Inserimento rapido di spese ed entrate: in arrivo (B5).</p>',
-  }),
-});
+const navbar = createNavbar({ screens: SCREENS, onAdd: openAdd });
 
 async function route() {
   // #/schermata o #/schermata/argomento (es. #/obiettivo/<id>)

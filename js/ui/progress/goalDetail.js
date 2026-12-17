@@ -2,7 +2,7 @@
 // in griglia 6×2 con anno a scelta (pieno = versamento segnato in quel mese, bordo = questo mese); tocco su un mese →
 // cambia la quota di quel mese. In alto «Modifica» apre il modulo sul riepilogo.
 
-import { esc, formatMoney, centsToInput, parseMoney } from '../components/dom.js';
+import { esc, formatMoney, centsToInput, parseMoney, redraw } from '../components/dom.js';
 import { openSheet } from '../components/sheet.js';
 import { createYearSwitch } from '../components/controls.js';
 import { setPageTitle, setPageAction } from '../components/pageHead.js';
@@ -50,7 +50,7 @@ export async function renderGoalDetail(el, id) {
   const txt = goalDetailText({ ...status, quota: status.quota ?? (from != null ? quotaAt(plans, from) : 0) }, { deadline, from, now });
   const target = fund.targetAmount;
   const pct = target ? Math.min(100, Math.floor((saved / target) * 100)) : 0;
-  const rerender = async () => { const y = window.scrollY; el.innerHTML = ''; await renderGoalDetail(el, id); window.scrollTo(0, y); };
+  const rerender = () => redraw(el, (e) => renderGoalDetail(e, id));
 
   if (shownId !== id) { shownId = id; shownYear = now.year; }
   const years = [...plans.map((p) => p.year), now.year];

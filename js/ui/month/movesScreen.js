@@ -1,7 +1,7 @@
 // Movimenti (tavola 8 U2b): pagina figlia del Mese (#/movimenti o #/movimenti/aaaa-mm). Cerca, filtri
 // Tutti · Spese · Entrate · Categoria, elenco per giorno con totale; tocco → correzione nel pannello.
 
-import { esc, formatMoney } from '../components/dom.js';
+import { esc, formatMoney, redraw } from '../components/dom.js';
 import { setPageTitle, setPageBack, setPageAction } from '../components/pageHead.js';
 import { createSeg } from '../components/controls.js';
 import { openSheet } from '../components/sheet.js';
@@ -21,7 +21,7 @@ export async function renderMoves(el, arg = '') {
   setPageTitle('Movimenti');
   setPageBack({ href: ctx.current ? '#/mese' : `#/mese/${ctx.shown}`, label: monthTitle(ctx.shown, ctx.period) });
   setPageAction({ label: '+ Spesa', onClick: openAdd });
-  const refresh = async () => { const y = window.scrollY; el.innerHTML = ''; await renderMoves(el, arg); window.scrollTo(0, y); };
+  const refresh = () => redraw(el, (e) => renderMoves(e, arg));
   const yesterday = addDays(ctx.today, -1);
 
   el.insertAdjacentHTML('beforeend', `

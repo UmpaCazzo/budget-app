@@ -2,7 +2,7 @@
 // con spese variabili e sforamento, Scadenze, Movimenti del mese. Mese passato (#/mese/aaaa-mm): sola lettura,
 // avanzo e sua divisione, scadenze in una riga, movimenti (correggibili da Movimenti).
 
-import { esc, formatMoney } from '../components/dom.js';
+import { esc, formatMoney, redraw } from '../components/dom.js';
 import { showToast } from '../components/toast.js';
 import { setPageTitle, setTitleAction } from '../components/pageHead.js';
 import { ICONS } from '../components/icons.js';
@@ -110,7 +110,7 @@ function movesHtml(ctx) {
 
 export async function renderMonth(el, arg = '') {
   const ctx = await loadMonth(/^\d{4}-\d{2}$/.test(arg) ? arg : null);
-  const refresh = async () => { const y = window.scrollY; el.innerHTML = ''; await renderMonth(el, arg); window.scrollTo(0, y); };
+  const refresh = () => redraw(el, (e) => renderMonth(e, arg));
   setPageTitle(monthTitle(ctx.shown, ctx.period));
   setTitleAction(monthSwitch(ctx));
   ctx.catLabel = (id) => { const c = ctx.catById.get(id); return c ? categoryLabel(c) : 'Senza categoria'; };

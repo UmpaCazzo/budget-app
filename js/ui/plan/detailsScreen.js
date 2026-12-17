@@ -1,7 +1,7 @@
 // Dettagli dell'anno (tela U1c): saldo al 1° gennaio (a mano), saldo previsto al 31/12,
 // impegnato, griglia per gruppi apribili con Mesi / Trimestri / Anno.
 
-import { esc, formatMoney } from '../components/dom.js';
+import { esc, formatMoney, redraw } from '../components/dom.js';
 import { ICONS } from '../components/icons.js';
 import { createSeg } from '../components/controls.js';
 import { createForm } from '../components/form.js';
@@ -49,7 +49,7 @@ export async function renderDetails(el) {
   const view = await getSetting('planView', 'month');
   const p = await loadPlan(year);
   setPageTitle(`Dettagli del ${year}`);
-  const rerender = async () => { const y = window.scrollY; el.innerHTML = ''; await renderDetails(el); window.scrollTo(0, y); };
+  const rerender = () => redraw(el, renderDetails);
 
   el.insertAdjacentHTML('beforeend', `
     <div class="panel">

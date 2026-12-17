@@ -2,7 +2,7 @@
 // dei mesi, link ai Dettagli dell'anno, avviso con Sistema (o "Copia il piano" se l'anno è vuoto),
 // quattro riquadri verso Entrate, Spese fisse, Risparmio e Spese variabili.
 
-import { esc, formatMoney } from '../components/dom.js';
+import { esc, formatMoney, redraw } from '../components/dom.js';
 import { ICONS } from '../components/icons.js';
 import { setTitleAction } from '../components/pageHead.js';
 import { createYearSwitch } from '../components/controls.js';
@@ -70,7 +70,7 @@ export async function renderPlan(el) {
   const o = planOverview(p.calc);
   const warn = full && warnTitle(p.calc.alerts);
 
-  const refresh = async () => { const y = window.scrollY; el.innerHTML = ''; await renderPlan(el); window.scrollTo(0, y); };
+  const refresh = () => redraw(el, renderPlan);
   setTitleAction(createYearSwitch(year, async (y) => { await setActiveYear(y); el.innerHTML = ''; await renderPlan(el); }));
 
   el.insertAdjacentHTML('beforeend', `

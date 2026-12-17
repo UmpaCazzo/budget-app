@@ -1,7 +1,7 @@
 // Progressi (tela B4): prima volta → proposta del cuscinetto; poi cuscinetto a tappe e obiettivi secondari.
 // «Da parte» reale: già da parte + versamenti fatti nel Mese − usi. Risparmio in più solo dalla Domanda del Mese (U2).
 
-import { esc, formatMoney, parseMoney, centsToInput } from '../components/dom.js';
+import { esc, formatMoney, parseMoney, centsToInput, redraw } from '../components/dom.js';
 import { ICONS } from '../components/icons.js';
 import { showToast } from '../components/toast.js';
 import { openSheet } from '../components/sheet.js';
@@ -185,7 +185,7 @@ export async function renderProgress(el, arg = '') {
     stages: cushionStages(monthSpend),
     cushion: p.funds.find((f) => f.kind === 'cushion'),
   };
-  const refresh = async () => { el.innerHTML = ''; await renderProgress(el); };
+  const refresh = () => redraw(el, renderProgress);
   if (ctx.cushion) await renderWithCushion(el, ctx, refresh);
   else renderOffer(el, ctx, refresh);
 }

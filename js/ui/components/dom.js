@@ -31,3 +31,13 @@ export function parseMoney(text) {
 }
 
 export const today = () => new Date().toISOString().slice(0, 10);
+
+// Ridisegna una schermata senza farla scorrere in cima: tiene l'altezza finché il contenuto nuovo è pronto,
+// poi torna dov'era (prima lo svuotamento faceva ricomparire per un attimo titolo e «‹ indietro»).
+export async function redraw(el, render) {
+  const y = window.scrollY;
+  el.style.minHeight = `${el.offsetHeight}px`;
+  el.innerHTML = '';
+  try { await render(el); } finally { el.style.minHeight = ''; }
+  window.scrollTo(0, y);
+}
