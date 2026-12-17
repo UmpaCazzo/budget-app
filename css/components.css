@@ -14,6 +14,7 @@
 .navbar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 10;
   max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center;
   padding: 8px; background: var(--c-nav-bg); border-radius: var(--r-nav); }
+.navbar--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .navbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px;
   border-radius: var(--r-nav-item); color: var(--c-nav-text); font-size: 11px; font-weight: 600; text-decoration: none; }
 .navbar a[aria-current="page"] { background: var(--c-nav-active-bg); color: var(--c-nav-active-text); font-weight: 700; }

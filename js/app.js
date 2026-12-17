@@ -1,11 +1,11 @@
-// Avvio dell'app e navigazione tra le schermate (router su hash: #/mese, #/piano, …).
+// Avvio dell'app e navigazione tra le schermate (router su hash: #/mese, #/mese/aaaa-mm, #/piano, …).
 
 import { openDb } from './db/db.js';
 import { SCREENS, DEFAULT_SCREEN } from './ui/screens.js';
 import { seedDefaultCategories } from './logic/categories.js';
 import { applyMode, watchSystemMode } from './themes/mode.js';
 import { createNavbar, setActive } from './ui/components/navbar.js';
-import { openSheet } from './ui/components/sheet.js';
+import { openAdd } from './ui/month/addSheet.js';
 import { setPageHead } from './ui/components/pageHead.js';
 
 const screenEl = document.getElementById('screen');

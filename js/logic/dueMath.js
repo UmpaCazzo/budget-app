@@ -1,9 +1,9 @@
-// Calcoli puri di E ora? (B5a): scadenze del mese, gruppi delle schede, libero reale e accumulato, da parte reale.
+// Calcoli puri delle scadenze (B5a): scadenze del mese, gruppi delle schede, da parte reale.
 // Niente database né HTML. Importi in centesimi con segno, come il denaro si muove: entrate +, uscite −,
 // versamenti a cuscinetto e obiettivi − (escono dal libero). Date 'aaaa-mm-gg', periodo 'aaaa-mm'.
 // Scadenza (archivio dues): { id, period, sourceType: 'fixed' | 'fund' | 'extra', sourceId, fundId?,
 //   expectedAmount, dueDate, status: 'todo' | 'paid' | 'skipped', paidAmount?, paidDate? }.
-// 'extra' = «Metti da parte»: versamento in più, già fatto (sourceId proprio, fundId = il fondo).
+// 'extra' = versamento in più (dalla Domanda), già fatto (sourceId proprio, fundId = il fondo).
 
 import { occurrences } from './planMath.js';
 
@@ -69,7 +69,7 @@ const kindRank = (d) => (d.sourceType === 'fixed' ? (d.expectedAmount > 0 ? 0 : 
 export const byDueOrder = (a, b) => a.dueDate.localeCompare(b.dueDate) || kindRank(a) - kindRank(b)
   || Math.abs(b.expectedAmount) - Math.abs(a.expectedAmount);
 
-// Gruppi di E ora?. dues: da fare di tutti i mesi fino a oggi (le scadute dei mesi prima restano).
+// Gruppi delle schede del Mese. dues: da fare di tutti i mesi fino a oggi (le scadute dei mesi prima restano).
 // → { overdue, today, week (prossimi 7 giorni), later (il resto), cards = overdue + today + week }
 export function groupDues(dues, todayIso) {
   const todo = dues.filter((d) => d.status === 'todo').sort(byDueOrder);
@@ -81,9 +81,9 @@ export function groupDues(dues, todayIso) {
   return { overdue, today, week, later, cards: [...overdue, ...today, ...week] };
 }
 
-// «N fatte»: fatte e saltate del mese, le ultime segnate per prime (i versamenti in più compresi).
+// «N fatte»: fatte e saltate del mese, le ultime segnate per prime (senza i versamenti in più della Domanda).
 export const doneDues = (dues, period) => dues
-  .filter((d) => d.period === period && d.status !== 'todo')
+  .filter((d) => d.period === period && d.status !== 'todo' && d.sourceType !== 'extra')
   .sort((a, b) => (b.paidDate || b.dueDate).localeCompare(a.paidDate || a.dueDate));
 
 // Effetto di una scadenza sul libero reale: fatta = importo segnato, saltata = 0,
@@ -92,19 +92,6 @@ export function dueEffect(d) {
   if (d.status === 'paid') return d.paidAmount ?? d.expectedAmount;
   if (d.status === 'skipped') return 0;
   return d.sourceType === 'fixed' ? d.expectedAmount : 0;
-}
-
-// Libero reale di un mese. items: voci fisse attive dell'anno; budgets: [{ months }] positivi;
-// dues: scadenze del mese; txs: spese registrate del mese (movimenti).
-// Voci senza scadenza nel mese (mesi prima dell'app) = previsto. Variabili: spese registrate senza fundId
-// (l'uso di un fondo esce dal fondo, non dal libero); mese senza nessuna spesa registrata = budget previsto.
-export function realMonthFree({ month, items = [], budgets = [], dues = [], txs = [] }) {
-  const seen = new Set(dues.filter((d) => d.sourceType === 'fixed').map((d) => d.sourceId));
-  let total = dues.reduce((s, d) => s + dueEffect(d), 0);
-  for (const i of items) if (!seen.has(i.id)) total += occurrences(i)[month - 1] || 0;
-  if (txs.length) total += txs.filter((t) => !t.fundId).reduce((s, t) => s + (t.amount || 0), 0);
-  else total -= budgets.reduce((s, b) => s + (b.months?.[month - 1] || 0), 0);
-  return total;
 }
 
 // Da parte reale di un fondo = già da parte + versamenti fatti − usi (spese con fundId, importi negativi).
@@ -128,22 +115,7 @@ export function paidByMonth(fundId, dues = []) {
   return out;
 }
 
-// Libero accumulato = 0 alla prima apertura di E ora? (mese start, contato per intero) + libero reale di ogni
-// mese finito da allora (anche negli anni dopo) + versamenti in più del mese in corso (il libero scende subito).
-// plans: anno → { items, budgets } del Piano; dues, txs: tutti. → { free, monthFree: [mesi finiti], extras }
-export function freeSince({ start, period, plans = {}, dues = [], txs = [] }) {
-  const monthFree = [];
-  let [y, m] = (start || period).split('-').map(Number);
-  for (let p = periodOf(y, m); p < period; m === 12 ? (y += 1, m = 1) : (m += 1), p = periodOf(y, m)) {
-    const { items = [], budgets = [] } = plans[y] || {};
-    monthFree.push(realMonthFree({ month: m, items, budgets, dues: dues.filter((d) => d.period === p), txs: txs.filter((t) => t.date?.startsWith(p)) }));
-  }
-  const extras = dues.filter((d) => d.sourceType === 'extra' && d.period === period && d.status === 'paid')
-    .reduce((s, d) => s + (d.paidAmount ?? d.expectedAmount), 0);
-  return { free: monthFree.reduce((s, v) => s + v, 0) + extras, monthFree, extras };
-}
-
-// Versamento in più («Metti da parte»): scadenza già fatta oggi.
+// Versamento in più (parte «da parte» di un avanzo o di un'entrata in più, U3a): scadenza già fatta oggi.
 export function extraDue({ id, fundId, amount, todayIso }) {
   if (!(amount > 0)) throw new Error('Importo: inserisci un valore');
   return {

@@ -231,12 +231,6 @@ span.grid-toggle { padding-left: 22px; }
 .q-legend { margin: 10px 0 0; }
 
 /* E ora? (B5a2) */
-.now-date { font-size: 14px; font-weight: 700; color: var(--c-muted); }
-.now-free { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 14px 16px; color: var(--c-text); text-decoration: none; }
-.now-free-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.now-free-label { font-size: 13px; font-weight: 700; color: var(--c-muted); }
-.now-free-value { font-size: 26px; font-weight: 800; }
-.now-free-link { font-size: 14px; font-weight: 800; color: var(--c-sel); white-space: nowrap; }
 .now-cards { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 4px; scroll-padding: 0 16px; scrollbar-width: none; }
 .now-cards::-webkit-scrollbar { display: none; }
 .now-cards > .todo { flex: 0 0 min(290px, 80vw); box-sizing: border-box; scroll-snap-align: start; }
@@ -246,3 +240,21 @@ span.grid-toggle { padding-left: 22px; }
 .todo--late .btn--ghost { border-color: var(--c-bad); color: var(--c-text); }
 .now-empty { display: flex; flex-direction: column; gap: 4px; }
 .now-done-link { font-size: 13px; color: var(--c-muted); }
+
+/* Mese (U3a, tavole 2–4 e 8) */
+.month-ask { gap: 6px; }
+.month-ask-title { font-size: 22px; font-weight: 800; }
+.month-ask-btn { margin-top: 8px; min-height: 48px; background: var(--c-on-accent); color: var(--c-accent); font-weight: 800; }
+.month-free { display: flex; flex-direction: column; gap: 8px; }
+.month-label { font-size: 13px; font-weight: 700; color: var(--c-muted); }
+.month-free-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.month-free-value { font-size: 40px; font-weight: 800; line-height: 1; }
+.month-var { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid var(--c-line); color: var(--c-text); text-decoration: none; }
+.month-var-row, .month-over-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 15px; }
+.month-over { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--c-line); }
+.month-over-btn { border-color: var(--c-bad); }
+.month-ro { margin: 0; }
+.month-day { font-size: 15px; }
+.progress-bar--thin { height: 6px; }
+.progress-bar--big { height: 10px; border-radius: 5px; }
+.progress-bar > .is-bad { background: var(--c-bad); }

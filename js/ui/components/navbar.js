@@ -1,5 +1,5 @@
-// Barra di navigazione: E ora? · Piano · + · Progressi · Altro (componente 2 della tela).
-// Le voci sono le schermate con `nav`; il + sta al centro e chiama onAdd.
+// Barra di navigazione (tavola 1 U2b): Mese · Anno · + · (Gioco) · Altro. Le voci sono le schermate con `nav`;
+// il + è il terzo posto e chiama onAdd. Posti uguali: 4 a gioco spento, 5 con Gioco (T2).
 
 import { esc } from './dom.js';
 import { ICONS } from './icons.js';
@@ -12,6 +12,7 @@ export function createNavbar({ screens, onAdd }) {
     `<a href="#/${s.id}" data-id="${s.id}">${ICONS[s.icon] || ''}${esc(s.label)}</a>`);
   links.splice(2, 0, `<button type="button" class="fab" aria-label="Aggiungi">${ICONS.plus}</button>`);
   nav.innerHTML = links.join('');
+  nav.classList.add(`navbar--${links.length}`);
   nav.querySelector('.fab').addEventListener('click', onAdd);
   return nav;
 }

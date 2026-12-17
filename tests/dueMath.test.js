@@ -1,8 +1,8 @@
-// Test di E ora? (B5a): scadenze, gruppi, libero reale e accumulato, da parte reale. Avvio: node --test
+// Test di E ora? (B5a): scadenze, gruppi, da parte reale. Avvio: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  dueDateIn, addDays, salaryDay, expectedDues, syncDues, groupDues, doneDues, realMonthFree, realSaved, paidByMonth,
+  dueDateIn, addDays, salaryDay, expectedDues, syncDues, groupDues, doneDues, realSaved, paidByMonth,
   extraDue, markPaid, markSkipped, markTodo,
 } from '../js/logic/dueMath.js';
 
@@ -74,22 +74,6 @@ test('spunta, salta e annulla; N fatte con le saltate, ultime per prime', () => 
   const skipped = { ...markSkipped(due), id: 2, dueDate: '2027-03-02' };
   assert.equal(skipped.paidAmount, undefined);
   assert.deepEqual(doneDues([due, paid, skipped], '2027-03').map((x) => x.id), [1, 2]);
-});
-
-test('libero reale: spuntate al reale, saltate a 0, da fare al previsto, versamenti solo fatti', () => {
-  const dues = [
-    { sourceType: 'fixed', sourceId: 'st', expectedAmount: 1800 * E, status: 'paid', paidAmount: 1750 * E },
-    { sourceType: 'fixed', sourceId: 'af', expectedAmount: -650 * E, status: 'todo' },
-    { sourceType: 'fixed', sourceId: 'lu', expectedAmount: -80 * E, status: 'skipped' },
-    { sourceType: 'fund', sourceId: 'cu', expectedAmount: -100 * E, status: 'paid', paidAmount: -100 * E },
-    { sourceType: 'fund', sourceId: 'va', expectedAmount: -50 * E, status: 'todo' },
-  ];
-  const txs = [{ amount: -120 * E }, { amount: -30 * E, fundId: 'cu' }];
-  // 1750 − 650 − 0 − 100 + stanza 300 (senza scadenza: previsto) + assicurazione −200 (gennaio) − 120 spese
-  const free = realMonthFree({ month: 1, items, budgets: [{ months: new Array(12).fill(400 * E) }], dues, txs });
-  assert.equal(free, (1750 - 650 - 100 + 300 - 200 - 120) * E);
-  // mese senza spese registrate: budget previsto
-  assert.equal(realMonthFree({ month: 2, items: [], budgets: [{ months: new Array(12).fill(400 * E) }], dues: [], txs: [] }), -400 * E);
 });
 
 test('da parte reale con «Metti da parte»', () => {

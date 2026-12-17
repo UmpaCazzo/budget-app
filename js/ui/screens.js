@@ -12,8 +12,9 @@ import { renderIncome, renderFixed, renderVariable } from './plan/planParts.js';
 import { renderPreview } from './more/previewScreen.js';
 import { renderProgress } from './progress/progressScreen.js';
 import { renderGoalDetail } from './progress/goalDetail.js';
-import { renderNow } from './now/nowScreen.js';
-import { renderDone } from './now/doneScreen.js';
+import { renderMonth } from './month/monthScreen.js';
+import { renderDone } from './month/doneScreen.js';
+import { renderMoves } from './month/movesScreen.js';
 
 function placeholder(text) {
   return (el) => {
@@ -21,21 +22,23 @@ function placeholder(text) {
   };
 }
 
+// Altro (tavola 9 U2b): Categorie, Import, Impostazioni; «Anteprima componenti» a parte fino a T1.
 const MORE_LINKS = [
-  ['categorie', 'Categorie', 'Gruppi e categorie'],
-  ['movimenti', 'Movimenti', 'In arrivo'],
-  ['analisi', 'Analisi', 'In arrivo'],
-  ['import', 'Import', 'In arrivo'],
-  ['impostazioni', 'Impostazioni', 'Aspetto e dati'],
-  ['componenti', 'Anteprima componenti', 'Prova della pelle'],
+  ['categorie', 'Categorie', 'Gruppi e categorie, Archiviate'],
+  ['import', 'Import', 'Estratto conto CSV o Excel · Fase 2'],
+  ['impostazioni', 'Impostazioni', 'Aspetto, Database, backup'],
 ];
 
-function renderMore(el) {
-  el.insertAdjacentHTML('beforeend', `<nav class="panel" aria-label="Altro">${MORE_LINKS.map(([id, title, sub]) => `
+const linkHtml = ([id, title, sub]) => `
     <a class="item" href="#/${id}">
-      <span class="item-body"><span class="item-title">${esc(title)}</span><span class="item-sub">${esc(sub)}</span></span>
+      <span class="item-body"><span class="item-title">${esc(title)}</span>${sub ? `<span class="item-sub">${esc(sub)}</span>` : ''}</span>
       <span class="muted">${ICONS.chevron}</span>
-    </a>`).join('')}</nav>`);
+    </a>`;
+
+function renderMore(el) {
+  el.insertAdjacentHTML('beforeend', `<nav class="panel" aria-label="Altro">${MORE_LINKS.map(linkHtml).join('')}</nav>
+    <h2 class="list-label">Fino a T1</h2>
+    <nav class="panel" aria-label="Prove">${linkHtml(['componenti', 'Anteprima componenti', ''])}</nav>`);
 }
 
 async function renderSettings(el) {
@@ -53,19 +56,20 @@ async function renderSettings(el) {
   el.querySelector('#mode-label').after(seg);
 }
 
+// Barra (tavola 1 U2b): Mese · Anno · + · (Gioco, T2) · Altro. «Anno» apre per ora il Piano (id 'piano'):
+// in U3b diventa la pagina Anno; Progressi è sua figlia fino ad allora.
 export const SCREENS = [
-  { id: 'mese', label: 'E ora?', icon: 'now', nav: true, render: renderNow },
-  { id: 'fatte', label: 'Fatte', parent: 'mese', render: renderDone },
-  { id: 'piano', label: 'Piano', icon: 'plan', nav: true, render: renderPlan },
-  { id: 'progressi', label: 'Progressi', icon: 'flag', nav: true, render: renderProgress },
+  { id: 'mese', label: 'Mese', icon: 'month', nav: true, render: renderMonth },
+  { id: 'piano', label: 'Anno', title: 'Piano', icon: 'plan', nav: true, render: renderPlan },
   { id: 'altro', label: 'Altro', icon: 'more', nav: true, render: renderMore },
+  { id: 'fatte', label: 'Fatte', parent: 'mese', render: renderDone },
+  { id: 'movimenti', label: 'Movimenti', parent: 'mese', render: renderMoves },
+  { id: 'progressi', label: 'Progressi', parent: 'piano', render: renderProgress },
   { id: 'obiettivo', label: 'Obiettivo', parent: 'progressi', render: renderGoalDetail },
   { id: 'piano-dettagli', label: "Dettagli dell'anno", parent: 'piano', render: renderDetails },
   { id: 'piano-entrate', label: 'Entrate', parent: 'piano', render: renderIncome },
   { id: 'piano-fisse', label: 'Spese fisse', parent: 'piano', render: renderFixed },
   { id: 'piano-variabili', label: 'Spese variabili', parent: 'piano', render: renderVariable },
-  { id: 'movimenti', label: 'Movimenti', parent: 'altro', render: placeholder('Elenco movimenti: in arrivo.') },
-  { id: 'analisi', label: 'Analisi', parent: 'altro', render: placeholder('Previsto vs reale: in arrivo.') },
   { id: 'import', label: 'Import', parent: 'altro', render: placeholder('Import estratto conto: in arrivo.') },
   { id: 'impostazioni', label: 'Impostazioni', parent: 'altro', render: renderSettings },
   { id: 'categorie', label: 'Categorie', parent: 'altro', render: renderCategories },

@@ -6,7 +6,7 @@ const svg = (body, { size = 22, width = 1.8, fill = false } = {}) =>
     : `fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"`}>${body}</svg>`;
 
 export const ICONS = {
-  now: svg('<circle cx="12" cy="12" r="9"/><path d="M10 8l4 4-4 4"/>'),
+  month: svg('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
   plan: svg('<path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/>'),
   flag: svg('<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>'),
   more: svg('<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>', { fill: true }),

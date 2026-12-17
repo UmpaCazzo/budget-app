@@ -41,3 +41,11 @@ export function setPageTitle(title) {
 export function setTitleAction(node) {
   document.getElementById('title-action').replaceChildren(node);
 }
+
+// «‹ madre» diversa da quella dell'elenco (es. «‹ Febbraio» verso #/mese/2027-02).
+export function setPageBack({ href, label }) {
+  const b = backEl();
+  b.hidden = false;
+  b.href = href;
+  b.innerHTML = `<span class="page-back-chev">${ICONS.chevron}</span>${esc(label)}`;
+}

@@ -1,10 +1,12 @@
 // «N fatte» (tela U0d «3 fatte»): fatte e saltate del mese, ognuna con Annulla (torna tra le da fare).
+// #/fatte/aaaa-mm: un mese passato, in sola lettura (dal Mese passato, «Vedi ›»).
 
 import { esc, formatMoney } from '../components/dom.js';
 import { showToast } from '../components/toast.js';
-import { setPageTitle } from '../components/pageHead.js';
+import { setPageTitle, setPageBack } from '../components/pageHead.js';
+import { monthTitle } from '../../logic/monthText.js';
 import { loadNow, dueName, undoDone, restoreDue } from '../../logic/dues.js';
-import { monthDone } from '../../logic/dueMath.js';
+import { monthDone, doneDues } from '../../logic/dueMath.js';
 import { MONTHS, MONTHS_LONG } from '../../logic/planMath.js';
 import { doneState } from '../../logic/dueText.js';
 
@@ -18,11 +20,17 @@ function subOf(d) {
   return paid !== planned && d.sourceType !== 'extra' ? `${when} · previsti ${formatMoney(planned)}` : when;
 }
 
-export async function renderDone(el) {
+export async function renderDone(el, arg = '') {
   const ctx = await loadNow();
+  const past = /^\d{4}-\d{2}$/.test(arg) && arg < ctx.period;
+  if (past) {
+    const [y, m] = arg.split('-').map(Number);
+    setPageBack({ href: `#/mese/${arg}`, label: monthTitle(arg, ctx.period) });
+    Object.assign(ctx, { period: arg, year: y, month: m, done: doneDues(ctx.dues, arg) });
+  }
   const sum = monthDone(ctx.dues, ctx.period);
-  setPageTitle(`${ctx.done.length} ${ctx.done.length === 1 ? 'fatta' : 'fatte'}`);
-  const refresh = async () => { el.innerHTML = ''; await renderDone(el); };
+  setPageTitle(past ? 'Scadenze' : `${ctx.done.length} ${ctx.done.length === 1 ? 'fatta' : 'fatte'}`);
+  const refresh = async () => { el.innerHTML = ''; await renderDone(el, arg); };
   el.insertAdjacentHTML('beforeend', `
     <div class="panel">
       <div class="item"><span class="item-body"><span class="item-title">Fatte a ${MONTHS_LONG[ctx.month - 1]}</span></span>
@@ -35,9 +43,9 @@ export async function renderDone(el) {
         <span class="item-body"><span class="item-title">${esc(dueName(d, ctx.sources))}</span>
           <span class="item-sub"><span class="${d.status === 'skipped' ? 'muted' : 'goal-good'}">${esc(doneState(d))}</span> · ${esc(subOf(d))}</span></span>
         <span class="item-amount">${d.status === 'skipped' ? '–' : formatMoney(Math.abs(d.paidAmount ?? d.expectedAmount))}</span>
-        <button type="button" class="btn btn--text" data-undo="${esc(d.id)}">Annulla</button>
-      </div>`).join('')}</div>` : '<div class="panel panel--pad"><p class="muted">Nessuna scadenza segnata questo mese.</p></div>'}
-    <p class="muted small">Annulla rimette la scadenza tra le Da fare.</p>`);
+        ${past ? '' : `<button type="button" class="btn btn--text" data-undo="${esc(d.id)}">Annulla</button>`}
+      </div>`).join('')}</div>` : '<div class="panel panel--pad"><p class="muted">Nessuna scadenza segnata in questo mese.</p></div>'}
+    <p class="muted small">${past ? 'Mese chiuso: sola lettura.' : 'Annulla rimette la scadenza tra le Da fare.'}</p>`);
   el.querySelectorAll('[data-undo]').forEach((b) => b.addEventListener('click', async () => {
     const d = ctx.done.find((x) => x.id === b.dataset.undo);
     await undoDone(d);
