@@ -8,11 +8,10 @@ import { ICONS } from './components/icons.js';
 import { createSeg } from './components/controls.js';
 import { MODES, getModeChoice, setModeChoice } from '../themes/mode.js';
 import { renderCategories } from './categories/categoriesScreen.js';
-import { renderPlan } from './plan/planScreen.js';
-import { renderDetails } from './plan/detailsScreen.js';
-import { renderIncome, renderFixed, renderVariable } from './plan/planParts.js';
+import { renderYear } from './year/yearScreen.js';
+import { renderIncome, renderFixed, renderVariable } from './year/monthsScreen.js';
 import { renderPreview } from './more/previewScreen.js';
-import { renderProgress } from './progress/progressScreen.js';
+import { renderCushion } from './progress/cushionScreen.js';
 import { renderGoalDetail } from './progress/goalDetail.js';
 import { renderMonth } from './month/monthScreen.js';
 import { renderDone } from './month/doneScreen.js';
@@ -80,24 +79,28 @@ async function renderSettings(el) {
   el.querySelector('#mode-label').after(seg);
 }
 
-// Barra (tavola 1 U2b): Mese · Anno · + · (Gioco, T2) · Altro. «Anno» apre per ora il Piano (id 'piano'):
-// in U3b diventa la pagina Anno; Progressi è sua figlia fino ad allora.
+// Barra (tavola 1 U2b): Mese · Anno · + · (Gioco, T2) · Altro.
 export const SCREENS = [
   { id: 'mese', label: 'Mese', icon: 'month', nav: true, render: renderMonth },
-  { id: 'piano', label: 'Anno', title: 'Piano', icon: 'plan', nav: true, render: renderPlan },
+  { id: 'anno', label: 'Anno', icon: 'plan', nav: true, render: renderYear },
   { id: 'altro', label: 'Altro', icon: 'more', nav: true, render: renderMore },
   { id: 'fatte', label: 'Fatte', parent: 'mese', render: renderDone },
   { id: 'movimenti', label: 'Movimenti', parent: 'mese', render: renderMoves },
-  { id: 'progressi', label: 'Progressi', parent: 'piano', render: renderProgress },
-  { id: 'obiettivo', label: 'Obiettivo', parent: 'progressi', render: renderGoalDetail },
-  { id: 'piano-dettagli', label: "Dettagli dell'anno", parent: 'piano', render: renderDetails },
-  { id: 'piano-entrate', label: 'Entrate', parent: 'piano', render: renderIncome },
-  { id: 'piano-fisse', label: 'Spese fisse', parent: 'piano', render: renderFixed },
-  { id: 'piano-variabili', label: 'Spese variabili', parent: 'piano', render: renderVariable },
+  { id: 'cuscinetto', label: 'Cuscinetto', parent: 'anno', render: renderCushion },
+  { id: 'obiettivo', label: 'Obiettivo', parent: 'anno', render: renderGoalDetail },
+  { id: 'anno-entrate', label: 'Entrate', parent: 'anno', render: renderIncome },
+  { id: 'anno-fisse', label: 'Spese fisse', parent: 'anno', render: renderFixed },
+  { id: 'anno-variabili', label: 'Spese variabili', parent: 'anno', render: renderVariable },
   { id: 'import', label: 'Import', parent: 'altro', render: placeholder('Import estratto conto: in arrivo.') },
   { id: 'impostazioni', label: 'Impostazioni', parent: 'altro', render: renderSettings },
   { id: 'categorie', label: 'Categorie', parent: 'altro', render: renderCategories },
   { id: 'componenti', label: 'Componenti', parent: 'altro', render: renderPreview },
 ];
+
+// Indirizzi di prima di U3b (segnalibri, cronologia): portano alla pagina nuova.
+export const OLD_SCREENS = {
+  piano: 'anno', 'piano-dettagli': 'anno', progressi: 'cuscinetto',
+  'piano-entrate': 'anno-entrate', 'piano-fisse': 'anno-fisse', 'piano-variabili': 'anno-variabili',
+};
 
 export const DEFAULT_SCREEN = 'mese';

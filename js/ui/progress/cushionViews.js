@@ -1,4 +1,4 @@
-// Progressi · cuscinetto (tela B4): pannello «Su cosa si basa?» e schermata «Voglio mettere di più».
+// Cuscinetto (tela B4): pannello «Su cosa si basa?» e schermata «Voglio mettere di più».
 
 import { esc, formatMoney } from '../components/dom.js';
 import { openSheet } from '../components/sheet.js';

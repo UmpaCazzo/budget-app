@@ -1,4 +1,4 @@
-// Progressi · Dettaglio obiettivo (tela B4, DettaglioObiettivo): da parte e barra, stato, quote dell'anno
+// Anno · Dettaglio obiettivo (tela B4, DettaglioObiettivo): da parte e barra, stato, quote dell'anno
 // in griglia 6×2 con anno a scelta (pieno = versamento segnato in quel mese, bordo = questo mese); tocco su un mese →
 // cambia la quota di quel mese. In alto «Modifica» apre il modulo sul riepilogo.
 
@@ -24,7 +24,7 @@ let shownId = null;
 // Il modulo, chiudendosi, torna indietro nella cronologia: si cambia schermata solo dopo.
 function leaveAfterWizard() {
   let done = false;
-  const go = () => { if (done) return; done = true; location.hash = '#/progressi'; };
+  const go = () => { if (done) return; done = true; location.hash = '#/anno'; };
   window.addEventListener('popstate', go, { once: true });
   setTimeout(go, 400);
 }
@@ -34,7 +34,7 @@ const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
 export async function renderGoalDetail(el, id) {
   const fund = (await listFunds({ includeArchived: true })).find((f) => f.id === id && f.kind === 'goal');
   if (!fund) {
-    el.innerHTML = '<div class="panel panel--pad"><p class="muted">Obiettivo non trovato.</p><a class="btn btn--text" href="#/progressi">Torna a Progressi</a></div>';
+    el.innerHTML = '<div class="panel panel--pad"><p class="muted">Obiettivo non trovato.</p><a class="btn btn--text" href="#/anno">Torna ad Anno</a></div>';
     return;
   }
   const now = today();
@@ -90,7 +90,7 @@ export async function renderGoalDetail(el, id) {
       <span><span class="tag goal-${st.tone}">${esc(st.text)}</span></span>
       ${txt.line ? `<span class="small">${esc(txt.line)}</span>` : ''}
     </section>
-    <div class="section-row"><h2 class="section-title">Quote nel Piano</h2><span data-year></span></div>
+    <div class="section-row"><h2 class="section-title">Quote nel piano</h2><span data-year></span></div>
     <div class="panel panel--pad">
       <div class="q-grid">${cells.join('')}</div>
       <p class="muted small q-legend">Pieno = versamento segnato · bordo = questo mese${fund.archived ? '' : ' · tocca un mese per cambiarne la quota'}</p>
@@ -124,7 +124,7 @@ export async function renderGoalDetail(el, id) {
       if (c === null || c < 0) { err.hidden = false; err.textContent = 'Scrivi una cifra, anche 0.'; return; }
       await setMonthQuota(fund, i, c);
       sheet.close({ restoreFocus: false });
-      showToast({ text: `${cap(monthLabel(i))}: ${formatMoney(c)}`, sub: 'Quota cambiata nel Piano' });
+      showToast({ text: `${cap(monthLabel(i))}: ${formatMoney(c)}`, sub: 'Quota cambiata nel piano' });
       await rerender();
     };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });

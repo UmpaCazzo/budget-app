@@ -1,4 +1,4 @@
-// Testi di Progressi (cuscinetto e obiettivi): funzioni pure, testate. Importi in centesimi.
+// Testi di cuscinetto e obiettivi (cuscinetto e obiettivi): funzioni pure, testate. Importi in centesimi.
 
 import { formatMoney } from '../ui/components/dom.js';
 import { CUSHION_PCTS, cushionQuota, monthLabel, monthIndex, monthsBetween, arrivalMonth } from './goalMath.js';

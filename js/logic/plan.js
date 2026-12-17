@@ -4,6 +4,7 @@ import { getAll, getAllByIndex, put, write, getSetting, setSetting, newId } from
 import { computePlan } from './planMath.js';
 import { copyFundPlans, listFunds } from './goals.js';
 import { planSavings } from './goalMath.js';
+import { effectiveStart } from './yearMath.js';
 
 export async function getActiveYear() {
   return getSetting('activeYear', new Date().getFullYear());
@@ -11,7 +12,7 @@ export async function getActiveYear() {
 
 export const setActiveYear = (year) => setSetting('activeYear', year);
 
-// Impostazioni per anno: startBalance = saldo al 1° gennaio, scritto a mano (DECISIONI § B5).
+// Impostazioni per anno: startBalance = saldo al 1° gennaio, scritto a mano (DECISIONI § B5); null = non scritto.
 // Fino a B5 poteva essere null (= dai conti): la prima volta si copia il valore calcolato dai vecchi conti,
 // una sola volta per tutta l'app; dopo, null vale 0.
 export async function getPlanSettings(year) {
@@ -90,11 +91,16 @@ async function loadSavings(year) {
   return { funds, ...planSavings({ funds, plans, year }) };
 }
 
-export async function loadPlan(year) {
+// startInfo: saldo al 1° gennaio usato nei calcoli (yearMath.effectiveStart): scritto, oppure il 31/12 previsto
+// dell'anno prima (≈), mai sotto il già da parte. depth limita la catena degli anni prima.
+export async function loadPlan(year, depth = 0) {
   const [items, budgets, categories, settings, saved] = await Promise.all([
     listFixedItems(year), listVariableBudgets(year), getAll('categories'), getPlanSettings(year), loadSavings(year),
   ]);
-  const startBalance = settings.startBalance || 0;
+  const written = settings.startBalance ?? null;
+  const prevEnd = written == null && depth < 3 && (await hasPlan(year - 1)) ? (await loadPlan(year - 1, depth + 1)).calc.balance[11] : null;
+  const startInfo = effectiveStart({ written, prevEnd, setAsideStart: saved.setAsideStart });
+  const startBalance = startInfo.amount;
   const active = categories.filter((c) => !c.archived);
   const usable = new Set(active.map((c) => c.id));
   const calc = computePlan({
@@ -102,7 +108,7 @@ export async function loadPlan(year) {
     budgets: budgets.filter((b) => usable.has(b.categoryId)),
     categories, startBalance, savings: saved.savings, setAsideStart: saved.setAsideStart, asideSavings: saved.asideSavings,
   });
-  return { year, items, budgets, categories, settings, startBalance, funds: saved.funds, calc };
+  return { year, items, budgets, categories, settings, startBalance, startInfo, setAsideStart: saved.setAsideStart, funds: saved.funds, calc };
 }
 
 // ---- Nuovo anno: copia voci fisse, budget variabili e quote di cuscinetto e obiettivi senza scadenza

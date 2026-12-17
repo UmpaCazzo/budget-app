@@ -83,8 +83,8 @@ test('riepilogo e note', () => {
   assert.deepEqual(summaryHero(d), { label: 'Auto nuova · risparmio', value: '8.000 €', sub: '2.000 € già da parte · entro dicembre 2029' });
   assert.deepEqual(summaryRows(d, dec20).map((r) => r[2]), ['Auto nuova · risparmio', '8.000 € · già 2.000 €', 'Dicembre 2029', '182 € da gennaio 2027']);
   assert.equal(summaryRows({ ...d, noTarget: true }, dec20).length, 3);
-  assert.equal(planNote(d, dec14), 'Nel Piano compare la voce «Auto nuova» nella riga Risparmio: 182 € al mese nel 2026 (da dicembre), nel 2027, nel 2028 e nel 2029.');
-  assert.equal(planNote({ ...d, deadline: monthIndex(2027, 7) }, dec20), 'Nel Piano compare la voce «Auto nuova» nella riga Risparmio: 182 € al mese nel 2027 (fino a luglio).');
+  assert.equal(planNote(d, dec14), '«Auto nuova» entra nel Risparmio di Anno: 182 € al mese nel 2026 (da dicembre), nel 2027, nel 2028 e nel 2029.');
+  assert.equal(planNote({ ...d, deadline: monthIndex(2027, 7) }, dec20), '«Auto nuova» entra nel Risparmio di Anno: 182 € al mese nel 2027 (fino a luglio).');
   assert.match(planNote({ ...d, noDeadline: true }, dec20), /nel 2027; ogni anno nuovo prosegue/);
   assert.equal(editNote({ ...d, quota: 100 * E }, dec14, true), 'Le quote da dicembre 2026 diventano 100 € al mese; le modifiche fatte a mano sui singoli mesi si perdono.');
   assert.equal(editNote({ ...d, quota: 100 * E }, dec20, false), 'Le quote da gennaio 2027 diventano 100 € al mese.');

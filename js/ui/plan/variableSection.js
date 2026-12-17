@@ -37,7 +37,7 @@ export function renderVariableSection(el, p, refresh) {
     <div class="panel panel--pad sum-box">
       <span class="item-icon cat4" aria-hidden="true">${ICONS.cart}</span>
       <span class="sum-box-body"><span class="sum-box-value">${formatMoney(Math.round(year / 1200) * 100)} al mese</span>
-        <span class="item-sub">${formatMoney(year)} l'anno · ${withBudget.length} budget · nel Piano come Variabili</span></span>
+        <span class="item-sub">${formatMoney(year)} l'anno · ${withBudget.length} budget</span></span>
     </div>
     ${groups.map(({ g, cat, children }) => `
       <h2 class="list-label">${esc(categoryLabel(g))}</h2>

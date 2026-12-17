@@ -78,7 +78,7 @@ export function openItemWizard({ kind, p, item = null, onDone }) {
     category() {
       const el = node(head(T.first));
       const footer = kind === 'fixed'
-        ? '<p class="tile-foot">Una spesa che cambia ogni mese, come la spesa al supermercato? <a href="#/piano-variabili" data-variable>Budget spese variabili</a></p>'
+        ? '<p class="tile-foot">Una spesa che cambia ogni mese, come la spesa al supermercato? <a href="#/anno-variabili" data-variable>Budget spese variabili</a></p>'
         : '';
       if (!tileGroups.length) {
         el.insertAdjacentHTML('beforeend', '<p class="muted">Nessuna categoria di questo tipo: creane una in Altro → Categorie.</p>');

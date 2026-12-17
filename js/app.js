@@ -1,7 +1,7 @@
-// Avvio dell'app e navigazione tra le schermate (router su hash: #/mese, #/mese/aaaa-mm, #/piano, …).
+// Avvio dell'app e navigazione tra le schermate (router su hash: #/mese, #/mese/aaaa-mm, #/anno, …).
 
 import { openDb } from './db/db.js';
-import { SCREENS, DEFAULT_SCREEN } from './ui/screens.js';
+import { SCREENS, DEFAULT_SCREEN, OLD_SCREENS } from './ui/screens.js';
 import { seedDefaultCategories } from './logic/categories.js';
 import { applyMode, watchSystemMode } from './themes/mode.js';
 import { createNavbar, setActive } from './ui/components/navbar.js';
@@ -15,6 +15,7 @@ const navbar = createNavbar({ screens: SCREENS, onAdd: openAdd });
 async function route() {
   // #/schermata o #/schermata/argomento (es. #/obiettivo/<id>)
   const [id = DEFAULT_SCREEN, arg = ''] = (location.hash.replace(/^#\//, '') || DEFAULT_SCREEN).split('/');
+  if (OLD_SCREENS[id]) { location.replace(`#/${OLD_SCREENS[id]}${arg ? `/${arg}` : ''}`); return; }
   const screen = SCREENS.find((s) => s.id === id) || SCREENS.find((s) => s.id === DEFAULT_SCREEN);
   const parent = screen.parent && SCREENS.find((s) => s.id === screen.parent);
   setPageHead({ title: screen.title || screen.label, back: parent ? { id: parent.id, label: parent.label } : null });

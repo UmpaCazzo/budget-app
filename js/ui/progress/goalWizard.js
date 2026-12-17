@@ -1,4 +1,4 @@
-// Progressi · modulo «+ Obiettivo» (tela B4, ObPasso1–5) e Modifica (stessi passi, si apre sul riepilogo
+// Anno · modulo «+ Obiettivo» (tela B4, ObPasso1–5) e Modifica (stessi passi, si apre sul riepilogo
 // con «cambia», in fondo Archivia). Logica dei passi in logic/goalWizard.js.
 
 import { esc, formatMoney, centsToInput, parseMoney } from '../components/dom.js';
@@ -200,7 +200,7 @@ export async function openGoalWizard({ fund = null, onDone } = {}) {
           if (existing) await updateGoal(fund, data); else await createGoal(data);
         } catch (e) { busy = false; error = e.message; return draw(); }
         wiz.close();
-        showToast({ text: existing ? 'Obiettivo salvato' : 'Obiettivo creato', sub: 'Le quote sono nella riga Risparmio del Piano', action: '' });
+        showToast({ text: existing ? 'Obiettivo salvato' : 'Obiettivo creato', sub: 'Le quote sono nel Risparmio di Anno', action: '' });
         onDone?.({ archived: false });
       });
       el.querySelector('[data-archive]')?.addEventListener('click', () => {
@@ -215,7 +215,7 @@ export async function openGoalWizard({ fund = null, onDone } = {}) {
           await archiveFund(fund, now);
           sheet.close({ restoreFocus: false });
           wiz.close();
-          showToast({ text: `${fund.name} archiviato`, sub: 'Lo ritrovi in fondo a Progressi', action: '' });
+          showToast({ text: `${fund.name} archiviato`, sub: 'Lo ritrovi in Anno, sotto Da parte', action: '' });
           onDone?.({ archived: true });
         });
       });

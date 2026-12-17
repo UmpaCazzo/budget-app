@@ -1,7 +1,7 @@
 // Service worker: tiene in cache i file dell'app per usarla offline.
 // A ogni rilascio aumentare CACHE_VERSION e aggiornare APP_FILES.
 
-const CACHE_VERSION = 'v32';
+const CACHE_VERSION = 'v33';
 const CACHE_NAME = `budget-${CACHE_VERSION}`;
 
 const APP_FILES = [
@@ -54,24 +54,25 @@ const APP_FILES = [
   'js/logic/goalWizard.js',
   'js/logic/goals.js',
   'js/logic/goalText.js',
-  'js/ui/progress/progressScreen.js',
   'js/ui/progress/cushionViews.js',
   'js/ui/progress/goalWizard.js',
   'js/ui/progress/goalDetail.js',
   'js/themes/themes.js',
-  'js/ui/plan/planScreen.js',
   'js/ui/plan/fixedSection.js',
+  'js/ui/progress/cushionScreen.js',
+  'js/ui/year/yearScreen.js',
+  'js/ui/year/monthsScreen.js',
+  'js/ui/year/savingsCards.js',
+  'js/logic/year.js',
+  'js/logic/yearMath.js',
+  'js/logic/yearText.js',
   'js/ui/plan/itemWizard.js',
   'js/ui/plan/budgetWizard.js',
   'js/logic/itemText.js',
   'js/logic/itemWizard.js',
   'js/logic/budgetWizard.js',
   'js/ui/plan/variableSection.js',
-  'js/ui/plan/detailsScreen.js',
-  'js/ui/plan/planParts.js',
   'js/logic/planOverview.js',
-  'js/ui/plan/sentinelSection.js',
-  'js/logic/sentinel.js',
   'js/logic/itemDraft.js',
   'icons/icon-192.png',
   'icons/icon-512.png',

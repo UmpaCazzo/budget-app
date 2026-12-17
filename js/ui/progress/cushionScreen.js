@@ -1,18 +1,16 @@
-// Progressi (tela B4): prima volta → proposta del cuscinetto; poi cuscinetto a tappe e obiettivi secondari.
-// «Da parte» reale: già da parte + versamenti fatti nel Mese − usi. Risparmio in più solo dalla Domanda del Mese (U2).
+// Cuscinetto (#/cuscinetto, figlia di Anno; prima Progressi, tela B4): prima volta → proposta; poi tappe, barra, quota.
+// «Da parte» reale: già da parte + versamenti fatti nel Mese − usi. Obiettivi: in Anno, Da parte (U3b).
 
 import { esc, formatMoney, parseMoney, centsToInput, redraw } from '../components/dom.js';
 import { ICONS } from '../components/icons.js';
 import { showToast } from '../components/toast.js';
 import { openSheet } from '../components/sheet.js';
-import { setPageAction } from '../components/pageHead.js';
 import { loadPlan } from '../../logic/plan.js';
 import { planOverview } from '../../logic/planOverview.js';
-import { today, createCushion, plansOf, deadlineIndex, listFunds, restoreFund, changeQuota } from '../../logic/goals.js';
-import { monthlySpending, cushionStages, cushionProgress, cushionQuota, goalStatus, nextQuotaMonth, quotaAt } from '../../logic/goalMath.js';
-import { STAGE_NAMES, proposalSub, statusText } from '../../logic/goalText.js';
+import { today, createCushion, plansOf, changeQuota } from '../../logic/goals.js';
+import { monthlySpending, cushionStages, cushionProgress, cushionQuota, nextQuotaMonth, quotaAt } from '../../logic/goalMath.js';
+import { STAGE_NAMES, proposalSub } from '../../logic/goalText.js';
 import { startNote } from '../../logic/goalWizard.js';
-import { openGoalWizard } from './goalWizard.js';
 import { openBasis, openMoreCushion } from './cushionViews.js';
 import { loadRealSaved } from '../../logic/dues.js';
 
@@ -36,9 +34,9 @@ function renderOffer(el, ctx, refresh) {
   if (freeMonth <= 0) {
     el.insertAdjacentHTML('beforeend', `${intro}
       <div class="panel panel--pad offer">
-        <strong>Oggi il Piano non ti lascia soldi liberi</strong>
-        <span class="muted">Il cuscinetto si riempie con una parte del libero mensile: prima sistema il Piano.</span>
-        <a class="btn btn--primary btn--block" href="#/piano">Vai al Piano</a>
+        <strong>Oggi il piano non ti lascia soldi liberi</strong>
+        <span class="muted">Il cuscinetto si riempie con una parte del libero mensile: prima sistema il piano in Anno.</span>
+        <a class="btn btn--primary btn--block" href="#/anno">Vai ad Anno</a>
       </div>`);
     return;
   }
@@ -76,7 +74,7 @@ function renderOffer(el, ctx, refresh) {
     const start = startAmount();
     if (start === null) { input.focus(); return false; }
     await createCushion({ pct, quota: cushionQuota(freeMonth, pct), startAmount: start, now: ctx.now });
-    showToast({ text: 'Cuscinetto creato', sub: 'La quota è nella riga Risparmio del Piano' });
+    showToast({ text: 'Cuscinetto creato', sub: 'La quota è nel Risparmio di Anno' });
     await refresh();
     return true;
   };
@@ -89,7 +87,7 @@ function renderOffer(el, ctx, refresh) {
   input.addEventListener('blur', () => { const c = startAmount(); if (c) input.value = centsToInput(c).replace(/,00$/, ''); });
 }
 
-// Con il cuscinetto: tappa, barra, quota; sotto gli obiettivi secondari.
+// Con il cuscinetto: tappa, barra, quota.
 async function renderWithCushion(el, ctx, refresh) {
   const { cushion, stages, now, p } = ctx;
   const plans = await plansOf(cushion.id);
@@ -111,67 +109,19 @@ async function renderWithCushion(el, ctx, refresh) {
       </button>
       ${stagesHtml(stages, saved)}
       <button type="button" class="btn btn--text offer-link" data-basis>Su cosa si basa?</button>
-    </section>
-    <h2 class="section-title">Obiettivi secondari</h2>`);
+    </section>`);
   el.querySelector('[data-basis]').addEventListener('click', () => openBasis({ monthSpend: ctx.monthSpend, pct: cushion.quotaPct, freeMonth: ctx.freeMonth }));
   el.querySelector('[data-cushion]').addEventListener('click', () => openMoreCushion({
     freeMonth: ctx.freeMonth, pct: cushion.quotaPct || 50, note: startNote(now), saveLabel: 'Salva',
     onCreate: async (pct) => {
       await changeQuota(cushion, cushionQuota(ctx.freeMonth, pct), { pct, now });
-      showToast({ text: 'Cuscinetto aggiornato', sub: `${formatMoney(cushionQuota(ctx.freeMonth, pct))} al mese nella riga Risparmio` });
+      showToast({ text: 'Cuscinetto aggiornato', sub: `${formatMoney(cushionQuota(ctx.freeMonth, pct))} al mese nel Risparmio di Anno` });
       await refresh();
     },
   }));
-  setPageAction({ label: '+ Obiettivo', onClick: () => openGoalWizard({ onDone: refresh }) });
-
-  const goals = p.funds.filter((f) => f.kind === 'goal');
-  if (!goals.length) {
-    el.insertAdjacentHTML('beforeend', '<div class="panel panel--pad"><p class="muted">Nessun obiettivo per ora: vacanze, auto, regali… Tocca «+ Obiettivo» in alto.</p></div>');
-    await renderArchived(el, refresh);
-    return;
-  }
-  const rows = [];
-  for (const g of goals) {
-    const gp = await plansOf(g.id);
-    const gSaved = real.get(g.id);
-    const st = statusText(goalStatus({ target: g.targetAmount, deadline: deadlineIndex(g), saved: gSaved, plans: gp, now }));
-    const pct = g.targetAmount ? Math.min(100, Math.floor((gSaved / g.targetAmount) * 100)) : 0;
-    rows.push(`
-      <a class="item goal-row" href="#/obiettivo/${encodeURIComponent(g.id)}">
-        <span class="item-body"><span class="item-title">${esc(g.name)}</span>
-          <span class="item-sub goal-${st.tone}">${esc(st.text)}</span>
-          ${g.targetAmount ? `<span class="progress progress--fund"><span class="progress-bar"><span style="width:${pct}%"></span></span></span>` : ''}</span>
-        <span class="item-amount">${formatMoney(gSaved)}${g.targetAmount ? `<span class="muted small">di ${formatMoney(g.targetAmount)}</span>` : ''}</span>
-      </a>`);
-  }
-  el.insertAdjacentHTML('beforeend', `<div class="panel">${rows.join('')}</div>`);
-  await renderArchived(el, refresh);
 }
 
-// «Archiviati (N)» in fondo, solo se ce ne sono: pannello con Ripristina (senza quote future).
-async function renderArchived(el, refresh) {
-  const archived = (await listFunds({ includeArchived: true })).filter((f) => f.archived && f.kind === 'goal');
-  if (!archived.length) return;
-  el.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn--text archived-link" data-archived>Archiviati (${archived.length})</button>`);
-  el.querySelector('[data-archived]').addEventListener('click', () => {
-    const sheet = openSheet({
-      title: 'Obiettivi archiviati',
-      content: `<div class="panel">${archived.map((f) => `
-        <div class="item"><span class="item-body"><span class="item-title">${esc(f.name)}</span>
-          <span class="item-sub">Torna senza quote future: le rimetti con Modifica</span></span>
-          <button type="button" class="btn btn--text" data-restore="${esc(f.id)}">Ripristina</button></div>`).join('')}</div>`,
-    });
-    sheet.body.querySelectorAll('[data-restore]').forEach((b) => b.addEventListener('click', async () => {
-      const f = archived.find((x) => x.id === b.dataset.restore);
-      await restoreFund(f);
-      sheet.close({ restoreFocus: false });
-      showToast({ text: `${f.name} ripristinato`, sub: 'Nessuna quota nel Piano: rimettila con Modifica' });
-      await refresh();
-    }));
-  });
-}
-
-export async function renderProgress(el, arg = '') {
+export async function renderCushion(el, arg = '') {
   const now = today();
   const p = await loadPlan(now.year);
   const usable = new Set(p.categories.filter((c) => !c.archived).map((c) => c.id));
@@ -185,7 +135,7 @@ export async function renderProgress(el, arg = '') {
     stages: cushionStages(monthSpend),
     cushion: p.funds.find((f) => f.kind === 'cushion'),
   };
-  const refresh = () => redraw(el, renderProgress);
+  const refresh = () => redraw(el, renderCushion);
   if (ctx.cushion) await renderWithCushion(el, ctx, refresh);
   else renderOffer(el, ctx, refresh);
 }

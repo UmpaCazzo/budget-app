@@ -203,7 +203,7 @@ export function planNote(d, now) {
   const deadline = goalDeadline(d);
   const rows = goalPlans({ start: firstQuotaMonth(now), deadline, quota: d.quota || 0 });
   const tail = deadline == null ? '; ogni anno nuovo prosegue con la stessa quota' : '';
-  return `Nel Piano compare la voce «${d.name.trim()}» nella riga Risparmio: ${formatMoney(d.quota || 0)} al mese ${yearsText(rows)}${tail}.`;
+  return `«${d.name.trim()}» entra nel Risparmio di Anno: ${formatMoney(d.quota || 0)} al mese ${yearsText(rows)}${tail}.`;
 }
 
 // Nota sotto il riepilogo di Modifica. edited: quote già cambiate a mano (handEdited).
@@ -211,4 +211,4 @@ export function editNote(d, now, edited) {
   return `Le quote da ${monthLabel(firstQuotaMonth(now))} diventano ${formatMoney(d.quota || 0)} al mese${edited ? '; le modifiche fatte a mano sui singoli mesi si perdono' : ''}.`;
 }
 
-export const archiveNote = (name, now) => `${name} sparisce da Progressi; le quote da ${monthLabel(firstQuotaMonth(now))} escono dal Piano. Le quote passate restano.`;
+export const archiveNote = (name, now) => `${name} sparisce da Da parte; le quote da ${monthLabel(firstQuotaMonth(now))} escono dal piano. Le quote passate restano.`;

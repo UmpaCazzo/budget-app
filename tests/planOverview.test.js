@@ -1,7 +1,7 @@
-// Test della panoramica del Piano (U1c). Avvio: node --test
+// Test della panoramica del piano (U1c, ridotta in U3b). Avvio: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planOverview, quotaBar, warnTitle, gridGroups, perMonth } from '../js/logic/planOverview.js';
+import { planOverview, quotaBar, perMonth } from '../js/logic/planOverview.js';
 import { computePlan } from '../js/logic/planMath.js';
 
 const cats = [
@@ -20,7 +20,7 @@ const calc = computePlan({
   ],
 });
 
-test('panoramica: libero al mese e nell\'anno, saldo finale, tappe senza mesi in rosso', () => {
+test('panoramica: libero al mese e nell\'anno, saldo finale', () => {
   const o = planOverview(calc);
   assert.equal(o.income, 2580000);
   assert.equal(o.fixed, 960000);
@@ -28,7 +28,6 @@ test('panoramica: libero al mese e nell\'anno, saldo finale, tappe senza mesi in
   assert.equal(o.freeYear, 1320000);
   assert.equal(o.freeMonth, 110000);
   assert.equal(o.balanceEnd, calc.balance[11]);
-  assert.deepEqual(o.months, new Array(12).fill(false));
 });
 
 test('barra: quote sulle entrate, il resto è libero', () => {
@@ -42,37 +41,13 @@ test('barra: uscite oltre le entrate riempiono tutto, libero zero; anno vuoto = 
   assert.deepEqual(quotaBar({ income: 0, fixed: 0, savings: 0, variable: 0 }), { fixed: 0, savings: 0, variable: 0, free: 0 });
 });
 
-test('avviso: un mese o un blocco di mesi, cifra del punto peggiore', () => {
-  assert.equal(warnTitle([]), null);
-  assert.deepEqual(warnTitle([{ month: 7, balance: -18000 }]), { label: 'Agosto', worst: -18000 });
-  assert.deepEqual(warnTitle([{ month: 7, balance: -100 }, { month: 8, balance: -300 }, { month: 11, balance: -5 }]),
-    { label: 'Da agosto a settembre', worst: -300 });
-});
-
-test('tappe: i mesi in rosso sono segnati', () => {
-  const o = planOverview({ ...calc, alerts: [{ month: 7, balance: -1 }] });
-  assert.deepEqual(o.months.map((x, i) => (x ? i : -1)).filter((i) => i >= 0), [7]);
-});
-
-test('griglia per gruppi: totali positivi, voci ordinate, righe di chiusura', () => {
-  const order = { rent: 2, car: 1 };
-  const g = gridGroups(calc, 'quarter', { order: (c) => order[c.id] ?? 0 });
-  const fixed = g.groups.find((x) => x.kind === 'fixed');
-  assert.deepEqual(fixed.items.map((i) => i.name), ['Assicurazione auto', 'Affitto']);
-  assert.deepEqual(fixed.values, [240000, 240000, 240000, 240000]);
-  assert.equal(fixed.year, 960000);
-  assert.deepEqual(g.closing.map((r) => r.name), ['Netto dopo le fisse', 'Libero mensile', 'Saldo conti previsto', 'di cui impegnato', 'di cui da parte']);
-  assert.equal(g.closing[2].values.length, 4);
-  assert.equal(g.closing[2].year, calc.balance[11]);
-});
-
 test('media al mese arrotondata all\'euro', () => {
   assert.equal(perMonth(1060000), 88300);
   assert.equal(perMonth(-80000), -6700);
   assert.equal(perMonth(0), 0);
 });
 
-test('risparmio nel Piano: libero da 420 a 28 €, saldo invariato, da parte 6.204 €, sentinella sul disponibile', () => {
+test('risparmio nel Piano: libero da 420 a 28 €, saldo invariato, da parte 6.204 €, mesi in rosso sul disponibile', () => {
   const base = {
     categories: [{ id: 'inc', type: 'income' }, { id: 'rent', type: 'fixed' }],
     budgets: [], startBalance: 300000,
@@ -88,9 +63,6 @@ test('risparmio nel Piano: libero da 420 a 28 €, saldo invariato, da parte 6.2
   assert.deepEqual(c.balance, plain.balance);
   assert.equal(c.setAside[11], 620400);
   assert.deepEqual(c.alerts, []);
-  const g = gridGroups(c, 'year');
-  assert.deepEqual(g.savings, { values: [470400], year: 470400 });
-  assert.equal(g.closing[4].year, 620400);
   // stesso piano ma con 1.000 € al 1° gennaio: i soldi da parte superano il saldo → mesi in rosso
   const tight = computePlan({ ...base, startBalance: 100000, savings: new Array(12).fill(39200), setAsideStart: 150000 });
   assert.equal(tight.alerts[0].month, 0);

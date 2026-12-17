@@ -42,7 +42,7 @@ function askCard(ask, k) {
 function varRow(m) {
   const bar = varBar(m.varSpent, m.varBudget);
   return `
-    <a class="month-var" href="#/piano-variabili/mese" aria-label="Spese variabili: apri il dettaglio in Anno">
+    <a class="month-var" href="#/anno-variabili/mese" aria-label="Spese variabili: apri il dettaglio in Anno">
       <span class="month-var-row"><strong>Spese variabili</strong>
         <span><b class="${bar.over ? 'bad' : ''}">${formatMoney(Math.max(0, m.varSpent))}</b> <span class="muted">di ${formatMoney(m.varBudget)} ›</span></span></span>
       <span class="progress-bar progress-bar--thin"><span style="width:${bar.pct}%" class="${bar.over ? 'is-bad' : ''}"></span></span>
