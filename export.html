@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget · esporta dati</title>
+<!-- Pagina di soccorso (U3a): fuori dalla cache del service worker, così si apre sempre dalla rete anche se il
+     telefono tiene una versione vecchia dell'app. Legge il database «budget» di questo browser e lo esporta in JSON,
+     nello stesso formato di exportAll() in js/db/db.js. Nessun import: funziona con qualsiasi versione dell'app. -->
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 0; padding: 24px; max-width: 480px; color: #1d1b2e; background: #f6f5fb; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  p { line-height: 1.45; }
+  .box { background: #fff; border-radius: 16px; padding: 16px; margin: 16px 0; }
+  button { display: block; width: 100%; min-height: 52px; margin: 10px 0; border: 0; border-radius: 14px; font-size: 17px; font-weight: 700; background: #5b3fd9; color: #fff; }
+  button.ghost { background: #fff; color: #5b3fd9; border: 2px solid #5b3fd9; }
+  button:disabled { opacity: .5; }
+  ul { margin: 8px 0 0; padding-left: 20px; color: #555; }
+  .err { color: #b3261e; font-weight: 700; }
+  .small { font-size: 14px; color: #555; }
+</style>
+</head>
+<body>
+<h1>Esporta i dati</h1>
+<p>Crea un file con tutto il budget salvato <strong>in questo browser</strong>. Non cambia né cancella niente.</p>
+<div class="box" id="info">Lettura dei dati…</div>
+<button type="button" id="share" disabled>Condividi o salva il file</button>
+<button type="button" class="ghost" id="download" disabled>Scarica il file</button>
+<p class="small" id="msg"></p>
+<p class="small"><a href="./">Torna all'app</a></p>
+<script>
+  const info = document.getElementById('info');
+  const msg = document.getElementById('msg');
+  let file = null;
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('budget');
+      req.onupgradeneeded = () => { req.transaction.abort(); reject(new Error('Nessun dato in questo browser.')); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('Database non leggibile.'));
+    });
+  }
+  const readAll = (db, store) => new Promise((resolve, reject) => {
+    const req = db.transaction(store, 'readonly').objectStore(store).getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+
+  async function build() {
+    const db = await openDb();
+    const data = {};
+    for (const name of db.objectStoreNames) data[name] = await readAll(db, name);
+    const backup = { app: 'budget', schemaVersion: db.version, exportedAt: new Date().toISOString(), data };
+    db.close();
+    const name = `budget-backup-${backup.exportedAt.slice(0, 10)}.json`;
+    file = new File([JSON.stringify(backup, null, 2)], name, { type: 'application/json' });
+    info.innerHTML = `<strong>Pronto: ${name}</strong><ul>${Object.entries(data).map(([k, v]) => `<li>${k}: ${v.length}</li>`).join('')}</ul>`;
+    document.getElementById('share').disabled = !(navigator.canShare && navigator.canShare({ files: [file] }));
+    document.getElementById('download').disabled = false;
+  }
+
+  document.getElementById('share').addEventListener('click', async () => {
+    try { await navigator.share({ files: [file], title: file.name }); msg.textContent = 'Fatto.'; } catch (e) {
+      if (e.name !== 'AbortError') msg.textContent = 'Condivisione non riuscita: usa «Scarica il file».';
+    }
+  });
+  document.getElementById('download').addEventListener('click', () => {
+    const url = URL.createObjectURL(file);
+    const a = Object.assign(document.createElement('a'), { href: url, download: file.name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    msg.textContent = 'File scaricato (su iPhone: app File › Download).';
+  });
+
+  build().catch((e) => { info.innerHTML = `<span class="err">${e.message}</span>`; });
+</script>
+</body>
+</html>
