@@ -1,17 +1,19 @@
 // Schermate figlie del Piano: Entrate, Spese fisse, Spese variabili (parent 'piano' in screens.js).
 // Ognuna carica il piano dell'anno attivo e si ridisegna dopo ogni modifica.
 
-import { setPageTitle } from '../components/pageHead.js';
+import { setPageTitle, setPageBack } from '../components/pageHead.js';
 import { getActiveYear, loadPlan } from '../../logic/plan.js';
 import { renderFixedSection } from './fixedSection.js';
 import { renderVariableSection } from './variableSection.js';
 
 function planPart(title, draw) {
-  const render = async (el) => {
+  // arg 'mese': aperta dal Mese → «‹ Mese» invece di «‹ Anno».
+  const render = async (el, arg = '') => {
     const year = await getActiveYear();
     const p = await loadPlan(year);
     setPageTitle(`${title} ${year}`);
-    const refresh = async () => { const y = window.scrollY; await render(el); window.scrollTo(0, y); };
+    if (arg === 'mese') setPageBack({ href: '#/mese', label: 'Mese' });
+    const refresh = async () => { const y = window.scrollY; await render(el, arg); window.scrollTo(0, y); };
     await draw(el, p, refresh);
   };
   return render;

@@ -1,5 +1,5 @@
 // Messaggio in basso con «Annulla» (tela U1e, SistemaAnnulla): sparisce da solo dopo ms; la barretta
-// mostra il tempo che resta. Uno alla volta: un messaggio nuovo chiude il precedente.
+// mostra il tempo che resta, solo se c'è Annulla (una conferma semplice non ha barretta). Uno alla volta: un messaggio nuovo chiude il precedente.
 
 import { esc } from './dom.js';
 
@@ -18,7 +18,7 @@ export function showToast({ text, sub = '', action = 'Annulla', onAction, ms = 5
       <span class="toast-body"><span class="toast-text">${esc(text)}</span>${sub ? `<span class="toast-sub">${esc(sub)}</span>` : ''}</span>
       ${onAction ? `<button type="button" class="toast-btn">${esc(action)}</button>` : ''}
     </span>
-    <span class="toast-time" aria-hidden="true"><span style="animation-duration:${ms}ms"></span></span>`;
+    ${onAction ? `<span class="toast-time" aria-hidden="true"><span style="animation-duration:${ms}ms"></span></span>` : ''}`;
   const timer = setTimeout(() => close(), ms);
   function close() {
     clearTimeout(timer);

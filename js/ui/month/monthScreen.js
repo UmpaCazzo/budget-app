@@ -23,7 +23,8 @@ function monthSwitch(ctx) {
   const prev = prevPeriod(ctx.shown);
   const next = nextPeriod(ctx.shown);
   box.innerHTML = `
-    <a class="icon-btn" href="#/mese/${prev}" aria-label="Mese prima: ${esc(monthWord(prev, { year: true }))}"><span class="flip">${ICONS.chevron}</span></a>
+    ${ctx.shown <= ctx.start ? `<button type="button" class="icon-btn" disabled aria-label="Mese prima"><span class="flip">${ICONS.chevron}</span></button>`
+    : `<a class="icon-btn" href="#/mese/${prev}" aria-label="Mese prima: ${esc(monthWord(prev, { year: true }))}"><span class="flip">${ICONS.chevron}</span></a>`}
     ${ctx.current ? `<button type="button" class="icon-btn" disabled aria-label="Mese dopo">${ICONS.chevron}</button>`
     : `<a class="icon-btn" href="#/mese${next === ctx.period ? '' : `/${next}`}" aria-label="Mese dopo: ${esc(monthWord(next, { year: true }))}">${ICONS.chevron}</a>`}`;
   return box;
@@ -41,7 +42,7 @@ function askCard(ask, k) {
 function varRow(m) {
   const bar = varBar(m.varSpent, m.varBudget);
   return `
-    <a class="month-var" href="#/piano-variabili" aria-label="Spese variabili: apri il dettaglio in Anno">
+    <a class="month-var" href="#/piano-variabili/mese" aria-label="Spese variabili: apri il dettaglio in Anno">
       <span class="month-var-row"><strong>Spese variabili</strong>
         <span><b class="${bar.over ? 'bad' : ''}">${formatMoney(Math.max(0, m.varSpent))}</b> <span class="muted">di ${formatMoney(m.varBudget)} ›</span></span></span>
       <span class="progress-bar progress-bar--thin"><span style="width:${bar.pct}%" class="${bar.over ? 'is-bad' : ''}"></span></span>

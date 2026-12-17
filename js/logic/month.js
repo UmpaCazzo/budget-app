@@ -39,8 +39,8 @@ async function rawMonths(periods, dues, txs, categories) {
 export async function loadMonth(view = null, today = todayIso()) {
   const now = await loadNow(today);                                     // allinea le scadenze del mese in corso
   const period = now.period;
-  const shown = view && view < period ? view : period;
   const start = await monthStart(period);
+  const shown = view && view < period ? (view < start ? start : view) : period;   // mai prima del primo mese seguito
   const [closesList, txs, categories, allFunds] = await Promise.all([
     getAll('monthCloses'), getAll('transactions'), getAll('categories'), listFunds({ includeArchived: true }),
   ]);
