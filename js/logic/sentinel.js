@@ -36,6 +36,9 @@ export function sentinelProposal({ alerts, budgets, categories, fromMonth }) {
   const deficit = -block.worst;
   const months = [];
   for (let m = Math.max(0, fromMonth); m < block.start; m++) months.push(m);
+  // Nessun mese aperto prima (gennaio in rosso, o mesi prima già passati): si riduce nei mesi del blocco
+  // fino al punto peggiore (U3a).
+  if (!months.length) for (let m = Math.max(fromMonth, block.start); m <= block.worstMonth; m++) months.push(m);
   if (!months.length) return { block, deficit, months, perMonth: 0, options: [] };
   const perMonth = Math.ceil(deficit / months.length / 100) * 100; // arrotondato all'euro, per eccesso
 

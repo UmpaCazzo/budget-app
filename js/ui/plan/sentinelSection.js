@@ -30,7 +30,7 @@ export function openSistema(p, refresh) {
   const period = !prop.months.length ? '' : from === to ? `a ${from}` : `da ${from} a ${to}`;
   let body;
   if (!prop.months.length) {
-    body = '<p class="muted">Non ci sono mesi prima del blocco su cui intervenire: puoi aumentare il saldo di partenza o le entrate.</p>';
+    body = '<p class="muted">I mesi in rosso sono già passati: puoi aumentare il saldo di partenza o le entrate.</p>';
   } else if (!prop.options.length) {
     body = `<p class="muted">Servirebbero ${formatMoney(prop.perMonth)} al mese in meno ${period}, ma non ci sono budget variabili da ridurre.</p>`;
   } else {

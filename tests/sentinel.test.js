@@ -44,11 +44,25 @@ test('proposta: primo mese in rosso, quota al mese arrotondata per eccesso, cons
   assert.deepEqual(p.options.map((o) => o.suggested), [true, true, false]);
 });
 
-test('proposta: nessun mese prima su cui intervenire', () => {
+test('proposta: nessun mese aperto prima → si riduce nel mese in rosso; mesi già passati → nessun mese', () => {
   const calc = computePlan(input);
   const p = sentinelProposal({ alerts: calc.alerts, budgets, categories: cats, fromMonth: 6 });
-  assert.deepEqual(p.months, []);
-  assert.equal(p.deficit, 43900);
+  assert.deepEqual(p.months, [6]);
+  assert.equal(p.perMonth, 43900);
+  assert.deepEqual(p.options.map((o) => o.suggested), [true, true, false]);   // Alimentari non rinunciabile
+  assert.deepEqual(sentinelProposal({ alerts: calc.alerts, budgets, categories: cats, fromMonth: 7 }).months, []);
+});
+
+test('gennaio in rosso con saldo di partenza 0: si riduce a gennaio e torna in positivo', () => {
+  const inp = { ...input, items: [input.items[0], { categoryId: 'fix', frequency: 'once', startMonth: 1, amount: -5000 }] };
+  const calc = computePlan(inp);
+  assert.equal(calc.alerts[0].month, 0);
+  const p = sentinelProposal({ alerts: calc.alerts, budgets, categories: cats, fromMonth: 0 });
+  assert.deepEqual(p.months, [0]);
+  const { changes, missing } = applyCut({ budgets, months: p.months, perMonth: p.perMonth, categoryIds: ['fun', 'dine'] });
+  assert.equal(missing, 0);
+  const next = budgets.map((b) => changes.find((c) => c.budget.categoryId === b.categoryId) ? { ...b, months: changes.find((c) => c.budget.categoryId === b.categoryId).months } : b);
+  assert.ok(!computePlan({ ...inp, budgets: next }).alerts.some((a) => a.month === 0));
 });
 
 test('applica: divisione proporzionale, il mese in rosso torna in positivo', () => {
